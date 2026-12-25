@@ -61,6 +61,15 @@ nvim -l scripts/render_pinguino.lua
   Clippy lo confirma al guardar.
 - **Pint y PHPStan** se usan solos si hay PHP y están en `vendor/bin`.
 - **Formato al guardar:** desactivado; `<leader>uf` lo activa en la sesión.
+- **Qué formateador se usa:** oxfmt, Biome o Prettier, según la configuración del
+  proyecto. Un proyecto JS/TS que no configura ninguno se formatea con
+  TypeScript, que solo ajusta sangría y espacios.
+- **Lint JS/TS:** ESLint u oxlint, si el proyecto lo configura y lo tiene
+  instalado. oxlint lee el archivo guardado, así que se actualiza al guardar.
+- **Laravel con Pint:** hace falta PHP para formatear. Sin él no se formatea,
+  porque el estilo de Intelephense contradice el de Pint.
+- **TypeScript recién abierto:** las definiciones y el formato esperan unos
+  segundos a que cargue el proyecto.
 
 ## Atajos
 
