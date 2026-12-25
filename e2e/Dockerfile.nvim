@@ -1,0 +1,24 @@
+# E2E del módulo Neovim en una distribución limpia.
+#   docker build -f e2e/Dockerfile.nvim --build-arg IMAGE=ubuntu:24.04 .
+ARG IMAGE=ubuntu:24.04
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /pacman-installer ./cmd/installer
+
+FROM ${IMAGE}
+RUN if command -v apt-get; then apt-get update && apt-get install -y --no-install-recommends sudo ca-certificates; \
+    elif command -v dnf; then dnf install -y sudo; \
+    else pacman -Syu --noconfirm sudo; fi \
+    && useradd -m -s /bin/bash testuser \
+    && echo "testuser ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/testuser
+COPY --chown=testuser . /home/testuser/dotfiles
+COPY --from=build /pacman-installer /home/testuser/dotfiles/bin/installer
+RUN cp /home/testuser/dotfiles/editor/nvim/lazy-lock.json /home/testuser/dotfiles/.lock-original \
+    && chown -R testuser /home/testuser/dotfiles
+USER testuser
+WORKDIR /home/testuser
+ENV HOME=/home/testuser
+CMD ["/home/testuser/dotfiles/e2e/nvim_test.sh"]

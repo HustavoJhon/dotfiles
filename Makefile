@@ -4,7 +4,10 @@ BINARY  := bin/installer
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 
-.PHONY: all build run install dry-run status list omarchy omarchy-sync backup update fmt lint test e2e clean help
+# Imagen para e2e-nvim: ubuntu:24.04, debian:13, fedora:latest, archlinux:latest
+IMAGE   ?= ubuntu:24.04
+
+.PHONY: all build run install dry-run status list nvim omarchy omarchy-sync backup update fmt lint test nvim-test e2e e2e-nvim clean help
 
 all: build
 
@@ -24,6 +27,9 @@ status: build ## Estado de los enlaces
 
 list: build ## Componentes disponibles en este sistema
 	@./$(BINARY) --list
+
+nvim: build ## Instalar solo Neovim (LANGS=php,rust)
+	@./$(BINARY) --install nvim --nvim-langs "$(LANGS)"
 
 omarchy: build ## Instalar solo el módulo Omarchy (sin TUI)
 	@./$(BINARY) --install omarchy
@@ -49,9 +55,16 @@ lint: ## go vet + golangci-lint (si existe)
 test: ## Tests Go
 	go test ./...
 
+nvim-test: ## Tests de la configuración de Neovim (sin red)
+	nvim -l editor/nvim/tests/run.lua
+
 e2e: ## Tests e2e en Docker
 	docker build -t pacman-test -f Dockerfile.test .
 	docker run --rm pacman-test
+
+e2e-nvim: ## Instalación real de Neovim en Docker (IMAGE=fedora:latest)
+	docker build -t pacman-nvim -f e2e/Dockerfile.nvim --build-arg IMAGE=$(IMAGE) .
+	docker run --rm pacman-nvim
 
 clean: ## Borrar binarios
 	rm -rf bin/
