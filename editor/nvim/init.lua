@@ -1,30 +1,10 @@
--- DOKERLY CONFIGURATION
--- ██████╗  ██████╗  ██████╗██╗  ██╗███████╗██████╗ ██╗  ██╗   ██╗
--- ██╔══██╗██╔═══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗██║  ╚██╗ ██╔╝
--- ██║  ██║██║   ██║██║     █████╔╝ █████╗  ██████╔╝██║   ╚████╔╝ 
--- ██║  ██║██║   ██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗██║    ╚██╔╝  
--- ██████╔╝╚██████╔╝╚██████╗██║  ██╗███████╗██║  ██║███████╗██║   
--- ╚═════╝  ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝   
+require("pacman.core.loader")
 
--- +----------------------------+
--- |        CONFIGURATION       |
--- +----------------------------+
--- |     Import Lua modules     |
--- +----------------------------+
--- | 1. settings                |
--- | 2. keymaps                 |
--- | 3. plugins                 |
--- +----------------------------+
+if vim.fn.has("nvim-0.12") == 0 then
+  error("Esta configuración necesita Neovim 0.12 o superior")
+end
 
--- Load settings
-require('settings') 
-
--- Load keymaps
-require('keymaps')
-
--- Load plugins
-require('plugins')
-
--- End of DOKERLY Configuration
--- +----------------------------+
-
+require("pacman.core")
+require("pacman.lazy")
+require("pacman.core.lsp").setup()
+require("pacman.dashboard").setup()
