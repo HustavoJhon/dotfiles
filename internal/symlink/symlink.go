@@ -61,11 +61,42 @@ func (m *Manager) Check(l Link) Status {
 		if !filepath.IsAbs(target) {
 			target = filepath.Join(filepath.Dir(dest), target)
 		}
-		if filepath.Clean(target) == filepath.Clean(src) {
+		if filepath.Clean(target) == filepath.Clean(src) || m.viaOldPath(src, dest) {
 			return Linked
 		}
 	}
 	return Conflict
+}
+
+// viaOldPath reports whether dest is a link into the repo that reaches src
+// through a path used before a directory was moved.
+func (m *Manager) viaOldPath(src, dest string) bool {
+	if !m.ownLink(dest) {
+		return false
+	}
+	want, err := os.Stat(src)
+	if err != nil {
+		return false
+	}
+	got, err := os.Stat(dest)
+	return err == nil && os.SameFile(want, got)
+}
+
+// refresh points a link that uses an old repo path at src. The new link is
+// renamed over the old one, so dest never goes missing.
+func (m *Manager) refresh(src, dest string) error {
+	if target, err := os.Readlink(dest); err != nil || target == src || !m.viaOldPath(src, dest) {
+		return err
+	}
+	tmp := dest + ".pacman-new"
+	if err := os.Symlink(src, tmp); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, dest); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 // CreateLinks links every entry, returning how many links are in place and
@@ -80,6 +111,15 @@ func (m *Manager) CreateLinks(links []Link) (int, error) {
 			fmt.Fprintf(m.Out, "  - %s: %s no existe en el repo, se omite\n", l.Desc, l.Src)
 			continue
 		case Linked:
+			if !m.DryRun {
+				if err := m.refresh(src, dest); err != nil {
+					fmt.Fprintf(m.Out, "  ✗ %s: %v\n", l.Desc, err)
+					if firstErr == nil {
+						firstErr = err
+					}
+					continue
+				}
+			}
 			fmt.Fprintf(m.Out, "  = %s ya enlazado\n", l.Desc)
 			count++
 			continue
