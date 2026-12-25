@@ -1,6 +1,6 @@
-# PACMAN Dotfiles — AI Context
+# PACMAN Dotfiles — Guía del repositorio
 
-> **Single source of truth** para asistentes AI al trabajar en este repo.
+> Estructura y convenciones para trabajar en este repo.
 
 ## Estructura del Proyecto
 
@@ -9,7 +9,7 @@ omarchy/      # Overrides de Omarchy: Hyprland Lua, shell.json, temas, branding
 shell/        # Shell configs (ZSH con Powerlevel10k)
 term/         # Terminal emuladores (Kitty, WezTerm, Ghostty)
 wm/           # Window manager + multiplexers (Hyprland, Tmux, Zellij)
-editor/       # Neovim (LazyVim, LSP, completions)
+editor/       # PACMAN Neovim (lazy.nvim, LSP nativo, dashboard)
 prompt/       # Starship prompt
 cmd/ internal/ # Go TUI installer (Bubble Tea + Lip Gloss)
 e2e/          # Tests end-to-end (make e2e, Docker)
@@ -24,7 +24,7 @@ windows/      # Configs para Windows
 
 - **Go** — TUI installer con Bubble Tea + Lip Gloss
 - **ZSH** — Modular shell con plugins (autocomplete, syntax highlighting, autosuggestions)
-- **Neovim** — Config preservada intacta
+- **Neovim** — Config propia en Lua con lazy.nvim (0.12+)
 - **Kitty/WezTerm/Ghostty** — Terminal emuladores
 - **Hyprland** — Wayland compositor
 - **Starship** — Cross-shell prompt
@@ -38,6 +38,11 @@ windows/      # Configs para Windows
 - Los módulos se definen en `internal/installer/modules.go` (cada uno con sus `Links`)
 - En Omarchy: nunca enlazar `~/.config/hypr` entero; solo los `.lua` de usuario.
   Nunca tocar `/usr/share/omarchy/`. `monitors.lua` no se versiona.
+- Neovim: se enlaza en `~/.config/nvim-pacman`, nunca en `~/.config/nvim`.
+  Los lenguajes se definen solo en `editor/nvim/languages.json` (lo leen Neovim y
+  el instalador). Formatear con `stylua editor/nvim` y probar con `make nvim-test`
+- Nada de rutas absolutas de un usuario en las configs
+- Un módulo nunca borra datos: lo que sustituye va a `~/.dotfiles-backup/`
 - Commits cortos, uno por paso, sin líneas de coautoría
 - Las configs van en sus carpetas categorizadas (`shell/`, `term/`, etc.)
 - Los scripts van en `scripts/`

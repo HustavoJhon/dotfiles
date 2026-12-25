@@ -22,7 +22,7 @@ internal/          ← Go packages
 └── assets/        ← Pacman Ghost ASCII art
 
 shell/ term/ wm/   ← Dotfiles organized by tool
-editor/ prompt/
+editor/ prompt/    ← editor/nvim is linked as ~/.config/nvim-pacman
 omarchy/           ← Omarchy overrides (Hyprland Lua, shell, themes, branding)
 scripts/           ← Shell + Python automation
 shaders/           ← Optional GLSL effects
@@ -59,6 +59,16 @@ see [OMARCHY.md](OMARCHY.md).
 Welcome → Component Select → Summary/Backup → sudo -v (only if packages missing) → Install → Done
 ```
 
+The language screen appears after Component Select when Neovim is marked.
+
+## Neovim module
+
+`editor/nvim/languages.json` is the single source for languages: the installer reads it to
+offer a selection, and Neovim to install servers, formatters and parsers (`:PacmanInstall`).
+`internal/installer/nvim.go` finds a compatible Neovim (downloading a pinned, checksummed
+build when the distro is behind), restores plugins from `lazy-lock.json` and delegates the
+rest to Neovim itself. See [NEOVIM.md](NEOVIM.md).
+
 ## Symlink Management
 
 Files are NEVER copied. The symlink manager creates `ln -sf` relationships:
@@ -79,5 +89,9 @@ installer               TUI
 installer --list        components for this system
 installer --status      link state
 installer --install omarchy,zsh [--dry-run] [--no-packages] [--no-backup]
+installer --install nvim --nvim-langs php,rust [--no-alias]
+installer --list-langs
+installer --uninstall nvim
+installer --restore list|latest|<name> [--dry-run]
 installer --backup-only
 ```

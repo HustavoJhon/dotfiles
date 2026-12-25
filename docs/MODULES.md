@@ -15,7 +15,9 @@ disponibles en el sistema actual.
 | wezterm | wezterm | `term/wezterm/.wezterm.lua` → `~/.wezterm.lua` | todas | |
 | fastfetch | fastfetch | `term/fastfetch` → `~/.config/fastfetch` | no Omarchy | ✓ |
 | hyprland | hyprland hyprlock hypridle hyprpaper waybar wofi dunst | `wm/hypr` → `~/.config/hypr` | no Omarchy | |
-| nvim | neovim | `editor/nvim` → `~/.config/nvim` | todas | |
+| nvim | neovim git curl tar unzip gcc ripgrep fd lazygit (y nodejs npm según lenguaje) | `editor/nvim` → `~/.config/nvim-pacman` | todas | |
+
+El módulo `nvim` tiene guía propia: [NEOVIM.md](NEOVIM.md).
 
 ## Paquetes
 
@@ -28,6 +30,7 @@ disponibles en el sistema actual.
 ## Backups
 
 - Cada archivo existente se mueve a `~/.dotfiles-backup/links/<AAAAMMDD-HHMMSS>/` (misma ruta relativa) antes de enlazar.
+- `--restore latest` los devuelve a su sitio y `--uninstall <id>` quita los enlaces de un módulo.
 - Backup completo opcional en `~/.dotfiles-backup/<AAAAMMDD_HHMMSS>/`
   (lista en `internal/backup/backup.go`).
 

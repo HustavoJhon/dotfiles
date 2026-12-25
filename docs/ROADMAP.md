@@ -27,11 +27,12 @@
 ## v1.2
 - [ ] Web dashboard for remote management
 - [ ] Package cache/mirror management
-- [ ] Automated CI/CD tests
+- [x] Automated CI/CD tests
 - [ ] Flatpak/Snap/AppImage integration
 - [ ] macOS adapter
 
 ## v1.3
+- [x] Restore backups (`--restore`)
 - [ ] Dotfiles version rollback
 - [ ] Encrypted secrets management
 - [ ] Multi-machine sync

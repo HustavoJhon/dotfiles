@@ -73,9 +73,20 @@ Guía completa: [docs/OMARCHY.md](docs/OMARCHY.md)
 | **WezTerm** | Terminal en Lua | todas |
 | **Kitty** · **Ghostty** · **Fastfetch** | Con tema propio | fuera de Omarchy |
 | **Hyprland** | Config clásica `.conf` | fuera de Omarchy |
-| **Neovim** | LazyVim | todas (opcional) |
+| **Neovim** | Configuración propia con dashboard animado, LSP y lenguajes a elegir | todas (opcional) |
 
 Detalle de rutas y paquetes: [docs/MODULES.md](docs/MODULES.md)
+
+## Neovim
+
+`n` abre PACMAN Neovim y `nvim` sigue abriendo el tuyo: no sustituye `~/.config/nvim`.
+
+```bash
+bin/installer --list-langs
+bin/installer --install nvim --nvim-langs php,typescript
+```
+
+Instalación, actualización y restauración: [docs/NEOVIM.md](docs/NEOVIM.md)
 
 ## Comandos
 
@@ -86,7 +97,9 @@ make list       # módulos disponibles en este sistema
 make status     # qué está enlazado, ausente o en conflicto
 make backup     # backup completo en ~/.dotfiles-backup/
 make test       # tests Go
+make nvim-test  # tests de la configuración de Neovim
 make e2e        # tests end-to-end en Docker (Ubuntu limpio)
+make e2e-nvim   # instalación real de Neovim en un contenedor
 make help       # todo lo demás
 ```
 
@@ -96,6 +109,8 @@ Sin TUI (scripts, CI, otra máquina):
 bin/installer --install omarchy,zsh,zellij   # o --install all
 bin/installer --install zsh --no-packages    # solo enlaces
 bin/installer --install all --dry-run        # ver qué haría
+bin/installer --restore latest               # devolver lo que había
+bin/installer --uninstall nvim               # quitar un módulo
 ```
 
 ## Cómo funciona
@@ -114,7 +129,7 @@ omarchy/      Overrides de Omarchy (Hyprland Lua, shell, temas, branding)
 shell/        ZSH modular
 term/         Kitty, WezTerm, Ghostty, Fastfetch
 wm/           Hyprland (.conf), Tmux, Zellij
-editor/       Neovim
+editor/       PACMAN Neovim
 prompt/       Starship
 cmd/ internal/  Instalador Go (Bubble Tea + Lip Gloss)
 scripts/      Instalación, mantenimiento, sync de Omarchy
