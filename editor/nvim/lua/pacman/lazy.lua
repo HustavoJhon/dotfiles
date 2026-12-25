@@ -15,6 +15,10 @@ if not vim.uv.fs_stat(path) then
 end
 vim.opt.rtp:prepend(path)
 
+-- lazy.nvim la crea sin tolerar que exista: fallaría si dos Neovim se abren a
+-- la vez en el primer arranque.
+vim.fn.mkdir(vim.fn.stdpath("state") .. "/lazy", "p")
+
 require("lazy").setup({
   spec = { { import = "pacman.plugins" } },
   defaults = { lazy = true },
