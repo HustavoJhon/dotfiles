@@ -12,6 +12,8 @@ type MenuModel struct {
 	Components []installer.Component
 	Selected   map[string]bool
 	Cursor     int
+	// AllowEmpty lets the user continue without marking anything.
+	AllowEmpty bool
 	Done       bool
 	Quit       bool
 }
@@ -46,7 +48,7 @@ func (m MenuModel) Update(msg tea.KeyMsg) MenuModel {
 			m.Selected[c.ID] = false
 		}
 	case "enter":
-		if len(m.SelectedComponents()) > 0 {
+		if m.AllowEmpty || len(m.SelectedComponents()) > 0 {
 			m.Done = true
 		}
 	case "q", "esc", "ctrl+c":

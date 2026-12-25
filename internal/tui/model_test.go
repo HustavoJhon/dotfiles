@@ -11,6 +11,28 @@ import (
 
 type fakeDistro struct{}
 
+func TestLanguageScreen(t *testing.T) {
+	inst := &installer.Installer{
+		HomeDir: t.TempDir(), DotfilesDir: "../..",
+		Distro: fakeDistro{}, DryRun: true,
+	}
+	m := NewModel(inst, "test")
+	m, _ = step(t, m, tea.WindowSizeMsg{Width: 100, Height: 50})
+	m, _ = step(t, m, key("enter"))
+	m, _ = step(t, m, key("n"))
+	m.Menu.Selected["nvim"] = true
+	m, _ = step(t, m, key("enter"))
+	if m.Screen != ScreenLanguages || !strings.Contains(m.View(), "Lenguajes de Neovim") {
+		t.Fatalf("expected language screen, got %v", m.Screen)
+	}
+	m.Languages.Selected["php"] = true
+	m.Languages.Selected["rust"] = true
+	m, _ = step(t, m, key("enter"))
+	if m.Screen != ScreenBackup || strings.Join(inst.NvimLangs, ",") != "php,rust" {
+		t.Fatalf("screen=%v langs=%v", m.Screen, inst.NvimLangs)
+	}
+}
+
 func (fakeDistro) Name() string                { return "Omarchy" }
 func (fakeDistro) PackageManager() string      { return "pacman" }
 func (fakeDistro) IsInstalled(string) bool     { return true }

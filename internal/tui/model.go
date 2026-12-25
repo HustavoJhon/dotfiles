@@ -19,6 +19,7 @@ type Screen int
 const (
 	ScreenWelcome Screen = iota
 	ScreenMenu
+	ScreenLanguages
 	ScreenBackup
 	ScreenInstall
 	ScreenDone
@@ -38,6 +39,7 @@ type Model struct {
 	Spinner   spinner.Model
 	Progress  progress.Model
 	Menu      MenuModel
+	Languages MenuModel
 	Installer *installer.Installer
 	Version   string
 
@@ -149,8 +151,24 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		if m.Menu.Done {
 			m.Selected = m.Menu.SelectedComponents()
-			m.Missing = m.Installer.MissingPackages(m.Selected)
-			m.Screen = ScreenBackup
+			if m.needsLanguages() {
+				m.Screen = ScreenLanguages
+				return m, nil
+			}
+			return m.summary(), nil
+		}
+
+	case ScreenLanguages:
+		m.Languages = m.Languages.Update(msg)
+		if m.Languages.Quit {
+			return m, tea.Quit
+		}
+		if m.Languages.Done {
+			m.Installer.NvimLangs = nil
+			for _, c := range m.Languages.SelectedComponents() {
+				m.Installer.NvimLangs = append(m.Installer.NvimLangs, c.ID)
+			}
+			return m.summary(), nil
 		}
 
 	case ScreenBackup:
@@ -174,6 +192,35 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	return m, nil
+}
+
+// needsLanguages prepares the language screen when Neovim is selected.
+func (m *Model) needsLanguages() bool {
+	for _, c := range m.Selected {
+		if c.ID != "nvim" {
+			continue
+		}
+		langs, err := m.Installer.NvimLanguages()
+		if err != nil || len(langs) == 0 {
+			return false
+		}
+		var items []installer.Component
+		for _, l := range langs {
+			items = append(items, installer.Component{
+				ID: l.ID, Name: l.Name, Description: fmt.Sprintf("~%d MB", l.MB),
+			})
+		}
+		m.Languages = NewMenuModel(items)
+		m.Languages.AllowEmpty = true
+		return true
+	}
+	return false
+}
+
+func (m Model) summary() Model {
+	m.Missing = m.Installer.MissingPackages(m.Selected)
+	m.Screen = ScreenBackup
+	return m
 }
 
 // beginInstall asks for the sudo password (with the real terminal) only when
@@ -212,6 +259,8 @@ func (m Model) View() string {
 		content = m.welcomeView()
 	case ScreenMenu:
 		content = m.menuView()
+	case ScreenLanguages:
+		content = m.languagesView()
 	case ScreenBackup:
 		content = m.backupView()
 	case ScreenInstall:
@@ -260,6 +309,14 @@ func (m Model) menuView() string {
 		SubtitleStyle.Render(m.platform()),
 	)
 	return center(head) + "\n\n" + m.Menu.View()
+}
+
+func (m Model) languagesView() string {
+	head := lipgloss.JoinVertical(lipgloss.Center,
+		TitleStyle.Render("Lenguajes de Neovim"),
+		SubtitleStyle.Render("Marca solo los que uses; puedes añadir más con :PacmanInstall"),
+	)
+	return center(head) + "\n\n" + m.Languages.View()
 }
 
 func (m Model) backupView() string {
@@ -329,6 +386,10 @@ func (m Model) doneView() string {
 				"omarchy theme set wallhaven-gjr6ke   # aplicar un tema PACMAN",
 				"fastfetch                            # ver el nuevo logo",
 				"omarchy restart terminal             # recargar terminales")
+		case "nvim":
+			next = append(next,
+				"n                                    # PACMAN Neovim (en una terminal nueva)",
+				"nvim                                 # tu Neovim de siempre")
 		case "zsh":
 			next = append(next, "exec zsh                             # recargar la shell")
 		}
