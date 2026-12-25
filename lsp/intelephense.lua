@@ -10,7 +10,7 @@ return {
     intelephense = {
       telemetry = { enabled = false },
       files = { maxSize = 3000000 },
-      format = { braces = "psr12" },
+      format = { braces = "per" },
     },
   },
 }
