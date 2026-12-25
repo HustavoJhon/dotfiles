@@ -15,7 +15,9 @@ vim.g.loaded_ruby_provider = 0
 local o = vim.o
 
 -- Interfaz
-o.termguicolors = true
+-- La consola de Linux y terminales muy básicas no entienden color de 24 bits.
+local term = vim.env.TERM or ""
+o.termguicolors = not (term == "linux" or term == "dumb" or term:find("^vt%d"))
 o.background = "dark"
 o.number = true
 o.relativenumber = false
@@ -71,4 +73,5 @@ end
 -- Herramientas de Mason disponibles sin tener que cargar el plugin.
 -- Las de npm van al final para no tapar las del sistema.
 local data = vim.fn.stdpath("data")
-vim.env.PATH = table.concat({ data .. "/mason/bin", vim.env.PATH, data .. "/npm/node_modules/.bin" }, ":")
+local sep = vim.fn.has("win32") == 1 and ";" or ":"
+vim.env.PATH = table.concat({ data .. "/mason/bin", vim.env.PATH, data .. "/npm/node_modules/.bin" }, sep)
