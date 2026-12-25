@@ -16,7 +16,7 @@ NVIM_APPNAME=nvim-pacman nvim --headless "+PacmanInstall" +qa
 ```
 
 `:PacmanInstall` instala lo que falte (LSP, formateadores y parsers) en
-`~/.local/share/nvim-pacman`. El arranque nunca descarga herramientas.
+`~/.local/share/nvim-pacman` (unos 730 MB). El arranque nunca descarga herramientas.
 
 ## Actualización
 
@@ -24,7 +24,8 @@ NVIM_APPNAME=nvim-pacman nvim --headless "+PacmanInstall" +qa
 |---|---|
 | Plugins | `:Lazy update` (y confirmar `lazy-lock.json`) |
 | Volver atrás | `git checkout lazy-lock.json` y `:Lazy restore` |
-| LSP y formateadores | `:Mason`, tecla `U` |
+| LSP y formateadores de Mason | `:Mason`, tecla `U` |
+| Python, CSS/HTML/JSON, Prettier y htmlhint | `:PacmanInstall!` |
 | Parsers | `:TSUpdate` |
 
 ## Estructura
@@ -52,6 +53,14 @@ Para cambiar el pingüino, edita la escena y ejecuta:
 ```bash
 nvim -l scripts/render_pinguino.lua
 ```
+
+## Notas
+
+- **Intelephense:** la versión gratuita no incluye renombrar ni acciones de código.
+- **Rust:** un error de tipos puede salir dos veces: rust-analyzer lo marca al escribir y
+  Clippy lo confirma al guardar.
+- **Pint y PHPStan** se usan solos si hay PHP y están en `vendor/bin`.
+- **Formato al guardar:** desactivado; `<leader>uf` lo activa en la sesión.
 
 ## Atajos
 
