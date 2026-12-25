@@ -48,6 +48,23 @@ check "no instala los demás"                test ! -e "$DATA/mason/packages/int
 check "lazy-lock.json sin cambios"          bash -c "sha256sum < '$DOTFILES/editor/nvim/lazy-lock.json' | grep -qf <(sha256sum < '$DOTFILES/.lock-original')"
 check "n abre PACMAN Neovim"                bash -c "bash -ic 'n --headless +\"lua io.write(vim.fn.stdpath([[config]]))\" +qa' 2>/dev/null | grep -q nvim-pacman"
 
+# Teclea "n" en una Bash interactiva, como en el uso diario, y mira la pantalla.
+cat > /tmp/banner.lua <<'LUA'
+local screen = ""
+local job = vim.fn.jobstart({ "bash", "-i" }, {
+  pty = true, width = 120, height = 50,
+  env = { TERM = "xterm-256color", COLORTERM = "truecolor" },
+  on_stdout = function(_, data) screen = screen .. table.concat(data, "\n") end,
+})
+vim.fn.chansend(job, "n\r")
+local ok = vim.wait(15000, function()
+  return screen:find("▀", 1, true) ~= nil and screen:find("Buscar archivo", 1, true) ~= nil
+end, 50)
+vim.fn.jobstop(job)
+os.exit(ok and 0 or 1)
+LUA
+check "teclear n muestra el banner"         n -l /tmp/banner.lua
+
 # lua-language-server solo analiza archivos dentro de un proyecto.
 git init -q "$HOME/proyecto"
 printf 'local x = 1\nreturn y\n' > "$HOME/proyecto/prueba.lua"
