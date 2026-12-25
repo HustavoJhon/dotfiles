@@ -29,7 +29,7 @@ MAP=(
 changed=0
 for entry in "${MAP[@]}"; do
     src="$REPO/${entry%%:*}" dest="$HOME/${entry#*:}"
-    if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    if [[ -L "$dest" && "$dest" -ef "$src" ]]; then
         continue                                   # enlazado, nada que hacer
     fi
     [[ -f "$dest" ]] || { echo "  - falta ~/${entry#*:}"; continue; }
