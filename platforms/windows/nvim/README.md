@@ -1,7 +1,7 @@
 # Lua -> Neovim
 
 > Configuración antigua para Windows. La oficial está en `config/editor/nvim`: ver
-> [docs/NEOVIM.md](../../docs/NEOVIM.md#wsl-y-windows).
+> [docs/NEOVIM.md](../../../docs/NEOVIM.md#wsl-y-windows).
 
 ### [Packer.nvim](https://github.com/wbthomason/packer.nvim)
 
