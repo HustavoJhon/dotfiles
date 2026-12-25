@@ -36,6 +36,12 @@ alias fzfbat='fzf --preview="bat --theme=gruvbox-dark --color=always {}"'
 alias fzfnvim='nvim $(fzf --preview="bat --theme=gruvbox-dark --color=always {}")'
 
 # ---------------------------------------------
+#                   NEOVIM
+# ---------------------------------------------
+# n abre PACMAN Neovim; nvim, tu Neovim de siempre.
+[ -r "$HOME/.config/nvim-pacman/shell/n.sh" ] && . "$HOME/.config/nvim-pacman/shell/n.sh"
+
+# ---------------------------------------------
 #              NAVIGATION ALIASES
 # ---------------------------------------------
 alias ..='cd ..'
