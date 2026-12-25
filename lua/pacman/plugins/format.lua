@@ -28,6 +28,15 @@ local function code(buf)
   return found
 end
 
+-- El Prettier del proyecto conoce sus propios plugins (por ejemplo, Tailwind).
+local function astro(buf)
+  local plugin = vim.fs.find("node_modules/prettier-plugin-astro", {
+    path = vim.fs.dirname(vim.api.nvim_buf_get_name(buf)),
+    upward = true,
+  })[1]
+  return { plugin and "prettier" or "prettier_astro" }
+end
+
 return {
   {
     "stevearc/conform.nvim",
@@ -61,7 +70,7 @@ return {
         html = markup,
         yaml = markup,
         markdown = markup,
-        astro = { "prettier_astro" },
+        astro = astro,
         python = { "ruff_organize_imports", "ruff_format" },
         rust = { "rustfmt" },
         sh = { "shfmt" },
