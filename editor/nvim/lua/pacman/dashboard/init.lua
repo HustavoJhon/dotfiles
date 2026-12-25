@@ -8,7 +8,7 @@ local state -- { buf, win, items, anim, focused, reduced, saved }
 local function should_play()
   return state
     and state.anim
-    and not state.anim:finished()
+    and state.anim.sprite.count > 1
     and state.focused
     and state.reduced == false
     and not state.stopped
@@ -18,9 +18,6 @@ end
 local function sync()
   if not state or not state.anim then
     return
-  end
-  if state.reduced and not state.anim:finished() then
-    state.anim:seek()
   end
   if should_play() then
     state.anim:play()
@@ -43,9 +40,7 @@ local function render()
     vim.api.nvim_win_get_width(win),
     vim.api.nvim_win_get_height(win)
   )
-  -- Todos los tamaños tienen los mismos fotogramas: al redimensionar, sigue igual.
-  local frame = s.anim and s.anim.frame or s.frame or 0
-  s.frame = frame
+  local frame = s.anim and s.anim.frame or 0
   if s.anim then
     s.anim:destroy()
     s.anim = nil
@@ -68,7 +63,7 @@ local function render()
 
   if view.art then
     s.anim = require("pacman.dashboard.animation").new(s.buf, view.art.name, view.art.row, view.art.col)
-    s.anim.frame = math.min(frame, s.anim.sprite.count - 1)
+    s.anim.frame = frame % s.anim.sprite.count
     s.anim:draw()
   end
   sync()
@@ -142,14 +137,10 @@ local function set_keys(buf)
       run(state.items[i])
     end
   end)
-  -- Pausar, reanudar o, si ya terminó, repetir la animación
+  -- Pausar o reanudar a mano
   map("m", function()
-    if not state.anim then
-      return
-    end
-    if state.anim:finished() then
+    if state.reduced then
       state.reduced, state.stopped = false, false
-      state.anim:seek(0)
     else
       state.stopped = not state.stopped
     end

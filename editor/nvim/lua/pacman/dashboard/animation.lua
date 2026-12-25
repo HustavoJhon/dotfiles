@@ -1,6 +1,5 @@
--- Reproductor de fotogramas. La animación corre una vez y se queda en la imagen
--- final. Solo existe un temporizador mientras hay algo que animar: al terminar, o
--- con la ventana sin foco, tapada o cerrada, no queda ninguno.
+-- Reproductor de fotogramas. Solo existe un temporizador mientras hay algo que
+-- animar: con la ventana sin foco, tapada o cerrada no queda ninguno.
 local sprite = require("pacman.dashboard.sprite")
 
 local ns = vim.api.nvim_create_namespace("pacman_art")
@@ -39,20 +38,11 @@ end
 
 function M:running() return self.timer ~= nil end
 
-function M:finished() return self.frame >= self.sprite.count - 1 end
-
--- Salta a un fotograma; sin argumento, a la imagen final.
-function M:seek(frame)
-  self.frame = frame or self.sprite.count - 1
-  self:draw()
-end
-
 function M:play()
-  if self.timer or self:finished() then
+  if self.timer or self.sprite.count < 2 then
     return
   end
   local s = self.sprite
-  local late = 0
   local origin = vim.uv.now() - self.frame * 1000 / s.fps
   self.timer = assert(vim.uv.new_timer())
   local busy = false
@@ -66,18 +56,10 @@ function M:play()
       if not self.timer or not vim.api.nvim_buf_is_valid(self.buf) then
         return self:pause()
       end
-      vim.uv.update_time()
-      local frame = math.min(s.count - 1, math.floor((vim.uv.now() - origin) * s.fps / 1000 + 0.5))
-      -- Un equipo o terminal que pierde muchos fotogramas pasa a la imagen final.
-      late = frame - self.frame > 4 and late + 1 or 0
-      if late >= 3 then
-        frame = s.count - 1
-      end
+      local frame = math.floor((vim.uv.now() - origin) * s.fps / 1000 + 0.5) % s.count
       if frame ~= self.frame then
-        self:seek(frame)
-      end
-      if self:finished() then
-        self:pause()
+        self.frame = frame
+        self:draw()
       end
     end)
   end)

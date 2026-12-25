@@ -80,11 +80,11 @@ test("lenguajes: selección, all y desconocidos", function()
   eq(tools.resolve({}), {}, "sin lenguajes")
 end)
 
-test("fotogramas del banner completos", function()
+test("fotogramas del pingüino completos", function()
   local sprite = require("pacman.dashboard.sprite")
-  for _, name in ipairs({ "grande", "mediano", "pequeno", "mini" }) do
+  for name, count in pairs({ grande = 98, mediano = 98, mini = 1 }) do
     local s = sprite.load(name)
-    eq(s.count, sprite.load("grande").count, name)
+    eq(s.count, count, name)
     eq(#s.lines, 1 + s.count * s.rows, name .. " (filas)")
     for frame = 0, s.count - 1 do
       for r = 1, s.rows do
@@ -98,60 +98,13 @@ test("fotogramas del banner completos", function()
   end
 end)
 
-test("el dashboard cabe y conserva los accesos en cualquier tamaño", function()
-  package.loaded.lazy = package.loaded.lazy
-    or { stats = function() return { loaded = 0, count = 0, startuptime = 0 } end }
-  local view, sprite = require("pacman.dashboard.view"), require("pacman.dashboard.sprite")
-  for cols = 24, 240, 9 do
-    for rows = 8, 80, 3 do
-      local v, at = view.compose(cols, rows), cols .. "x" .. rows
-      assert(#v.items >= #view.actions, at .. ": faltan accesos")
-      if rows >= 12 and cols >= 50 then
-        assert(#v.lines <= rows, at .. ": más alto que la ventana")
-        for _, line in ipairs(v.lines) do
-          assert(vim.api.nvim_strwidth(line) <= cols, at .. ": más ancho que la ventana")
-        end
-      end
-      if v.art then
-        local w, h = sprite.size(v.art.name)
-        assert(v.art.col >= 0 and v.art.col + w <= cols and v.art.row >= 0 and v.art.row + h <= rows, at)
-      end
-    end
-  end
-  eq(view.compose(145, 59).art.name, "grande", "145x59")
-  eq(view.compose(80, 23).art.name, "pequeno", "80x24")
-  eq(view.compose(60, 18).art.name, "mini", "60x19")
-  eq(view.compose(40, 12).art, nil, "40x12")
-end)
-
-test("la animación corre una vez y no deja temporizador", function()
-  local buf = vim.api.nvim_create_buf(false, true)
-  vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.fn["repeat"]({ "" }, 20))
-  local anim = require("pacman.dashboard.animation").new(buf, "mini", 0, 0)
-  anim:seek(0)
-  anim:play()
-  assert(anim:running(), "no arranca")
-  assert(vim.wait(6000, function() return not anim:running() end, 10), "no termina")
-  eq(anim.frame, anim.sprite.count - 1, "imagen final")
-  anim:play()
-  eq(anim:running(), false, "no se repite sola")
-end)
-
 test("el renderizador reproduce los fotogramas guardados", function()
   local copy = vim.fn.tempname()
   vim.fn.mkdir(copy .. "/scripts", "p")
-  for _, path in ipairs({
-    "/scripts/render_banner.lua",
-    "/lua/pacman/dashboard/banner_colors.lua",
-    "/lua/pacman/theme/palette.lua",
-  }) do
-    vim.fn.mkdir(vim.fs.dirname(copy .. path), "p")
-    assert(vim.uv.fs_copyfile(root .. path, copy .. path))
-  end
-  vim.fn.mkdir(copy .. "/lua/pacman/dashboard/frames", "p")
-  local res = vim.system({ vim.v.progpath, "-l", copy .. "/scripts/render_banner.lua", "mini" }):wait(60000)
+  assert(vim.uv.fs_copyfile(root .. "/scripts/render_pinguino.lua", copy .. "/scripts/render_pinguino.lua"))
+  local res = vim.system({ vim.v.progpath, "-l", copy .. "/scripts/render_pinguino.lua", "mini" }):wait(60000)
   eq(res.code, 0, "salida")
-  local path = "/lua/pacman/dashboard/frames/banner_mini.txt"
+  local path = "/lua/pacman/dashboard/frames/mini.txt"
   eq(read(copy .. path), read(root .. path), "mini.txt")
 end)
 

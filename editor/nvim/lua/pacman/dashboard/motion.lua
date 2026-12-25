@@ -3,7 +3,7 @@
 --   2. variables PACMAN_REDUCED_MOTION, REDUCED_MOTION o NO_MOTION
 --   3. terminal limitada: consola de Linux, sin color de 24 bits o por SSH
 --   4. ajuste de animaciones del escritorio (gsettings)
--- En todos los casos queda la imagen fija y la tecla "m" reproduce la animación.
+-- En todos los casos queda la imagen fija y la tecla "m" activa la animación.
 local M = {}
 
 local cached
