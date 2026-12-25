@@ -130,14 +130,19 @@ Tras desinstalar, plugins y herramientas quedan en `~/.local/share/nvim-pacman` 
 
 ## Terminales
 
-El dashboard se dibuja con texto y color, sin protocolos de imagen: funciona igual en foot,
-Kitty, Ghostty, WezTerm o dentro de tmux. Queda fijo, sin animación:
+![Banner de PACMAN Neovim](../assets/neovim-banner.gif)
+
+El banner se dibuja con medios bloques y color, sin protocolos de imagen: funciona igual en
+foot, Kitty, Ghostty, WezTerm o dentro de tmux. Hay cuatro tamaños y se elige según la
+ventana; donde no cabe ninguno queda un rótulo de texto con los accesos. La animación dura
+2,6 segundos, corre una vez y no gasta CPU después. Se muestra directamente la imagen final:
 
 - con las animaciones del escritorio desactivadas o `PACMAN_REDUCED_MOTION=1`;
 - por SSH;
-- en la consola de Linux y en terminales que no declaran color de 24 bits (`COLORTERM`).
+- en la consola de Linux y en terminales que no declaran color de 24 bits (`COLORTERM`);
+- si la terminal va tan lenta que se pierden fotogramas.
 
-`m` activa o pausa la animación y `PACMAN_REDUCED_MOTION=0` la deja siempre activa. Por SSH, lo
+`m` repite o pausa la animación y `PACMAN_REDUCED_MOTION=0` la activa siempre. Por SSH, lo
 copiado llega a tu equipo con OSC 52.
 
 ## WSL y Windows
@@ -159,4 +164,4 @@ make nvim-test    # configuración, sin red
 make e2e-nvim     # instalación real en contenedor (IMAGE=fedora:latest)
 ```
 
-El pingüino se regenera con `nvim -l editor/nvim/scripts/render_pinguino.lua`.
+El banner se regenera con `nvim -l editor/nvim/scripts/render_banner.lua`.
