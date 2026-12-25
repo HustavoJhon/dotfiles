@@ -223,6 +223,22 @@ end
 -- Ventana pequeña: pingüino estatico y, si tampoco cabe, solo los accesos.
 local function small(cols, rows)
   local aw, ah = sprite.size("mini")
+  -- Baja pero ancha (80x24, por ejemplo): pingüino al lado.
+  local side = math.min(50, cols - aw - GAP - 2)
+  if side >= 42 and rows >= ah then
+    local content = fit(rows, side, { {} })
+    if content then
+      local left = math.floor((cols - aw - GAP - side) / 2)
+      return {
+        mode = "pequeña",
+        content = content,
+        w = side,
+        left = left + aw + GAP,
+        top = math.floor((rows - #content) / 2),
+        art = { name = "mini", row = math.floor((rows - ah) / 2), col = left, rows = ah },
+      }
+    end
+  end
   local w = math.max(20, math.min(50, cols - 4))
   local content = w >= LOGO_W and fit(rows, w, { {} }) or actions(w)
   local out = { mode = "pequeña", content = content, w = w, left = math.max(0, math.floor((cols - w) / 2)) }
