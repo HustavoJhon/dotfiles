@@ -1,6 +1,41 @@
 -- Un solo plugin para buscador, explorador, avisos, lazygit y terminal.
+local TITLES = {
+  buffers = "Buffers",
+  command_history = "Historial de comandos",
+  diagnostics = "Diagnósticos",
+  explorer = "Explorador",
+  files = "Archivos",
+  git_branches = "Ramas",
+  git_files = "Archivos de git",
+  git_log = "Historial",
+  git_log_file = "Historial del archivo",
+  git_status = "Estado de git",
+  grep = "Buscar texto",
+  grep_word = "Buscar palabra",
+  help = "Ayuda",
+  keymaps = "Atajos",
+  lines = "Líneas",
+  lsp_declarations = "Declaraciones",
+  lsp_definitions = "Definiciones",
+  lsp_implementations = "Implementaciones",
+  lsp_references = "Referencias",
+  lsp_symbols = "Símbolos",
+  lsp_type_definitions = "Tipos",
+  lsp_workspace_symbols = "Símbolos del proyecto",
+  projects = "Proyectos",
+  recent = "Recientes",
+  undo = "Historial de cambios",
+}
+
 local function pick(source, opts)
   return function() Snacks.picker[source](opts) end
+end
+
+local function with_titles(sources)
+  for source, title in pairs(TITLES) do
+    sources[source] = vim.tbl_extend("force", { title = title }, sources[source] or {})
+  end
+  return sources
 end
 
 -- Snacks busca proyectos justo debajo de cada carpeta; aquí hay un nivel más.
@@ -32,7 +67,9 @@ return {
       picker = {
         enabled = true,
         prompt = "󰮯 ",
-        sources = {
+        -- Los ocultos se muestran siempre: su indicador solo estorba.
+        toggles = { hidden = false },
+        sources = with_titles({
           files = { hidden = true },
           grep = { hidden = true },
           explorer = { hidden = true, layout = { layout = { width = 34 } } },
@@ -46,7 +83,7 @@ return {
               end
             end,
           },
-        },
+        }),
       },
       dashboard = { enabled = false }, -- el dashboard es propio
       scroll = { enabled = false },

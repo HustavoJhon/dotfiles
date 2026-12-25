@@ -26,6 +26,7 @@ o.showmode = false
 o.ruler = false
 o.cmdheight = 1
 o.pumheight = 12
+o.guicursor = "n-v-c-sm:block-Cursor,i-ci-ve-t:ver25-Cursor,r-cr-o:hor20-Cursor"
 o.scrolloff = 6
 o.sidescrolloff = 8
 o.winborder = "rounded"

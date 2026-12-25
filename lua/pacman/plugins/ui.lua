@@ -9,6 +9,14 @@ return {
         options = {
           theme = require("pacman.theme").lualine(),
           globalstatus = true,
+          -- Con el buscador o el explorador delante, sigue mostrando el archivo.
+          ignore_focus = {
+            "snacks_picker_input",
+            "snacks_picker_list",
+            "snacks_picker_preview",
+            "snacks_input",
+            "snacks_notif",
+          },
           component_separators = "",
           section_separators = { left = "\u{e0b4}", right = "\u{e0b6}" },
           -- La barra se actualiza por eventos; el sondeo queda al minimo.
@@ -56,6 +64,7 @@ return {
     opts = {
       preset = "helix",
       delay = 300,
+      icons = { mappings = false },
       win = { border = "rounded" },
       spec = {
         { "<leader>b", group = "buffers" },
