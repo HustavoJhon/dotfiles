@@ -107,22 +107,30 @@ func (m *Manager) link(src, dest string) error {
 	}
 
 	if _, err := os.Lstat(dest); err == nil {
-		// Keep backups out of config dirs: a sibling "theme.bak" would show up
-		// as an extra Omarchy theme, an extra Hyprland file, etc.
-		backup, err := m.backupPath(dest)
-		if err != nil {
+		if err := m.Retire(dest); err != nil {
 			return err
 		}
-		if err := os.MkdirAll(filepath.Dir(backup), 0o755); err != nil {
-			return err
-		}
-		if err := os.Rename(dest, backup); err != nil {
-			return fmt.Errorf("no se pudo respaldar %s: %w", dest, err)
-		}
-		fmt.Fprintf(m.Out, "  ~ respaldo: %s\n", backup)
 	}
 
 	return os.Symlink(src, dest)
+}
+
+// Retire moves dest into the backup directory. Backups stay out of config
+// dirs: a sibling "theme.bak" would show up as an extra Omarchy theme, an
+// extra Hyprland file, etc.
+func (m *Manager) Retire(dest string) error {
+	backup, err := m.backupPath(dest)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(backup), 0o755); err != nil {
+		return err
+	}
+	if err := os.Rename(dest, backup); err != nil {
+		return fmt.Errorf("no se pudo respaldar %s: %w", dest, err)
+	}
+	fmt.Fprintf(m.Out, "  ~ respaldo: %s\n", backup)
+	return nil
 }
 
 // BackupDir is where replaced files go: ~/.dotfiles-backup/links/<timestamp>.
