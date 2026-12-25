@@ -2,21 +2,29 @@
 
 Configuración propia para Neovim 0.12+ con lazy.nvim, Gruvbox y acentos morados y rosados.
 
-```bash
-NVIM_APPNAME=nvim-pacman nvim
-```
-
-## Instalación en otro equipo
-
-Requiere git, curl, un compilador de C, `tree-sitter` CLI, ripgrep, fd, Node y una Nerd Font.
+Es el módulo `nvim` de los dotfiles PACMAN. Se instala como `~/.config/nvim-pacman`, aparte de
+`~/.config/nvim`, así que convive con el Neovim de Omarchy o con cualquier otro.
 
 ```bash
-NVIM_APPNAME=nvim-pacman nvim --headless "+Lazy! restore" +qa
-NVIM_APPNAME=nvim-pacman nvim --headless "+PacmanInstall" +qa
+n               # PACMAN Neovim
+nvim            # tu Neovim de siempre
 ```
 
-`:PacmanInstall` instala lo que falte (LSP, formateadores y parsers) en
-`~/.local/share/nvim-pacman` (unos 730 MB). El arranque nunca descarga herramientas.
+La guía de instalación, actualización y restauración está en
+[docs/NEOVIM.md](../../docs/NEOVIM.md).
+
+## Lenguajes
+
+`:PacmanInstall` abre una lista para elegir. También acepta nombres:
+
+```vim
+:PacmanInstall php rust
+:PacmanInstall all
+```
+
+Cada lenguaje trae su servidor LSP, formateador, linter y parsers, definidos en
+`languages.json`. Todo se guarda en `~/.local/share/nvim-pacman`; el arranque nunca descarga
+herramientas. `:checkhealth pacman` muestra qué hay instalado y qué falta.
 
 ## Actualización
 
@@ -25,7 +33,7 @@ NVIM_APPNAME=nvim-pacman nvim --headless "+PacmanInstall" +qa
 | Plugins | `:Lazy update` (y confirmar `lazy-lock.json`) |
 | Volver atrás | `git checkout lazy-lock.json` y `:Lazy restore` |
 | LSP y formateadores de Mason | `:Mason`, tecla `U` |
-| Python, CSS/HTML/JSON, Prettier y htmlhint | `:PacmanInstall!` |
+| Python, CSS/HTML/JSON, Prettier y htmlhint | `:PacmanInstall!` (solo los lenguajes instalados) |
 | Parsers | `:TSUpdate` |
 
 ## Estructura
@@ -37,6 +45,9 @@ NVIM_APPNAME=nvim-pacman nvim --headless "+PacmanInstall" +qa
 | `lua/pacman/dashboard/` | Vista, datos, animación y fotogramas |
 | `lua/pacman/plugins/` | Un archivo por área |
 | `lsp/` | Un archivo por servidor |
+| `languages.json` | Herramientas de cada lenguaje; lo leen Neovim y el instalador |
+| `shell/n.sh` | Función `n` para Bash y Zsh |
+| `tests/run.lua` | Pruebas sin red: `nvim -l tests/run.lua` |
 | `scripts/render_pinguino.lua` | Renderizador 3D que genera los fotogramas |
 
 ## Dashboard
@@ -46,7 +57,8 @@ Se vuelve a él con `<leader>h`.
 
 La animación se detiene sin foco, con otra ventana encima o al salir. Movimiento reducido:
 `PACMAN_REDUCED_MOTION=1`, `vim.g.pacman_reduced_motion = true` o las animaciones del
-escritorio desactivadas.
+escritorio desactivadas. También queda fija por SSH y en terminales que no declaran color de
+24 bits; `m` la activa y `PACMAN_REDUCED_MOTION=0` la fuerza siempre.
 
 Para cambiar el pingüino, edita la escena y ejecuta:
 
@@ -59,7 +71,7 @@ nvim -l scripts/render_pinguino.lua
 - **Intelephense:** la versión gratuita no incluye renombrar ni acciones de código.
 - **Rust:** un error de tipos puede salir dos veces: rust-analyzer lo marca al escribir y
   Clippy lo confirma al guardar.
-- **Pint y PHPStan** se usan solos si hay PHP y están en `vendor/bin`.
+- **Pint y PHPStan** se usan solos si hay PHP y están en `vendor/bin`. PHP es opcional.
 - **Formato al guardar:** desactivado; `<leader>uf` lo activa en la sesión.
 - **Qué formateador se usa:** oxfmt, Biome o Prettier, según la configuración del
   proyecto. Un proyecto JS/TS que no configura ninguno se formatea con
