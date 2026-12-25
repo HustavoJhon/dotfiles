@@ -50,7 +50,7 @@ return {
         -- Prettier con el plugin de Astro (ver core/tools.lua). Respeta el
         -- .prettierrc del proyecto.
         prettier_astro = function()
-          local dir = require("pacman.core.tools").astro_dir
+          local dir = require("pacman.core.tools").npm_dir
           return {
             command = dir .. "/node_modules/.bin/prettier",
             args = {

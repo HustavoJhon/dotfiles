@@ -68,4 +68,6 @@ if vim.fn.executable("rg") == 1 then
 end
 
 -- Herramientas de Mason disponibles sin tener que cargar el plugin.
-vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
+-- Las de npm van al final para no tapar las del sistema.
+local data = vim.fn.stdpath("data")
+vim.env.PATH = table.concat({ data .. "/mason/bin", vim.env.PATH, data .. "/npm/node_modules/.bin" }, ":")
