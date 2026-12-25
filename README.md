@@ -185,17 +185,23 @@ make e2e-nvim   # instalación real de Neovim en un contenedor
 <summary><b>Estructura del repo</b></summary>
 
 ```
-omarchy/        Overrides de Omarchy (Hyprland Lua, shell, temas, branding)
-shell/          ZSH modular
-term/           Kitty, WezTerm, Ghostty, Fastfetch
-wm/             Hyprland (.conf), Tmux, Zellij
-editor/         PACMAN Neovim
-prompt/         Starship
-cmd/ internal/  Instalador Go (Bubble Tea + Lip Gloss)
-scripts/        Instalación, mantenimiento, sync de Omarchy
-e2e/            Tests end-to-end
-assets/ docs/ shaders/ windows/
+config/
+├── editor/nvim      PACMAN Neovim
+├── shell/           ZSH modular
+├── terminal/        Kitty, Ghostty, WezTerm, Fastfetch, Tmux, Zellij
+├── window-manager/  Hyprland (.conf)
+└── prompt/          Starship
+platforms/
+├── omarchy/         Hyprland Lua, shell, temas, branding
+└── windows/         PowerShell, Windows Terminal, VS Code
+cmd/ internal/       Instalador Go (Bubble Tea + Lip Gloss)
+tests/e2e/           Tests end-to-end en Docker
+scripts/             Instalación, mantenimiento, sync de Omarchy
+assets/ docs/ skills/
 ```
+
+`editor`, `omarchy`, `prompt`, `shell`, `term` y `wm` son enlaces a las rutas nuevas:
+mantienen vivas las instalaciones anteriores.
 
 </details>
 
