@@ -40,7 +40,7 @@ end
 -- Sin PHP no hay Pint, y el estilo de Intelephense contradice el suyo: en esos
 -- proyectos es mejor no formatear que desordenar el archivo.
 local function php(buf)
-  if vim.fs.root(buf, { "vendor/bin/pint", "pint.json" }) then
+  if require("pacman.core.php").detect(buf).uses_pint then
     return { "pint", lsp_format = "never" }
   end
   return {}

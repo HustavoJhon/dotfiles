@@ -39,8 +39,8 @@ local function js(buf)
 end
 
 local function phpstan(buf)
-  local root = vim.fs.root(buf, { "phpstan.neon", "phpstan.neon.dist" })
-  if root and vim.fn.executable("php") == 1 and vim.uv.fs_stat(root .. "/vendor/bin/phpstan") then
+  local root = require("pacman.core.php").detect(buf).phpstan_root
+  if root then
     return "phpstan", root
   end
 end
