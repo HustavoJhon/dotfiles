@@ -120,10 +120,15 @@ function M.highlights()
     PacmanText = { fg = p.fg },
     PacmanDim = { fg = p.gray },
     PacmanRule = { fg = p.bg2 },
-    PacmanSection = { fg = p.pink, bold = true },
     PacmanDot = { fg = p.fg_soft },
     PacmanYellow = { fg = p.yellow },
     PacmanCursorLine = { bg = p.plum },
+    PacmanBorder = { fg = M.blend(p.purple, p.bg, 0.45) },
+    PacmanPink = { fg = p.pink },
+    PacmanRed = { fg = p.red },
+    PacmanOrange = { fg = p.orange },
+    PacmanGreen = { fg = p.green },
+    PacmanAqua = { fg = p.aqua },
   }
 end
 

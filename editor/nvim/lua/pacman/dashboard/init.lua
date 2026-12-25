@@ -2,27 +2,45 @@
 local M = {}
 
 local ns = vim.api.nvim_create_namespace("pacman_dashboard")
+local ns_select = vim.api.nvim_create_namespace("pacman_select")
 local FT = "pacman-dashboard"
-local state -- { buf, win, items, anim, focused, reduced, saved }
-
-local function should_play()
-  return state
-    and state.anim
-    and state.anim.sprite.count > 1
-    and state.focused
-    and state.reduced == false
-    and not state.stopped
-    and vim.api.nvim_get_current_buf() == state.buf
-end
+local state -- { buf, win, items, anim, live, focused, reduced, saved }
 
 local function sync()
-  if not state or not state.anim then
+  if not state then
     return
   end
-  if should_play() then
-    state.anim:play()
+  local visible = state.focused and vim.api.nvim_get_current_buf() == state.buf
+  local animated = visible and state.reduced == false and not state.stopped
+  if state.anim then
+    if animated and state.anim.sprite.count > 1 then
+      state.anim:play()
+    else
+      state.anim:pause()
+    end
+  end
+  -- Con la animación en pausa los datos siguen al día, a menor ritmo.
+  if visible then
+    -- lualine puede cargarse con el dashboard abierto y mostrar sus barras.
+    vim.o.laststatus, vim.o.showtabline = 0, 0
+    state.live:play(animated)
   else
-    state.anim:pause()
+    state.live:pause()
+  end
+end
+
+-- Mueve el cursor al elemento elegido y lo resalta.
+local function select()
+  local it = state.items[state.index]
+  vim.api.nvim_buf_clear_namespace(state.buf, ns_select, 0, -1)
+  if it then
+    vim.api.nvim_win_set_cursor(state.win, { it.line, it.col })
+    vim.api.nvim_buf_set_extmark(state.buf, ns_select, it.line - 1, it.col, {
+      end_col = it.stop,
+      hl_group = "PacmanCursorLine",
+      hl_mode = "combine",
+      priority = 50, -- bajo el color de los textos
+    })
   end
 end
 
@@ -57,15 +75,14 @@ local function render()
 
   s.items, s.mode = view.items, view.mode
   s.index = math.min(s.index or 1, #s.items)
-  if s.items[s.index] then
-    vim.api.nvim_win_set_cursor(win, { s.items[s.index].line, s.items[s.index].col })
-  end
+  select()
 
   if view.art then
     s.anim = require("pacman.dashboard.animation").new(s.buf, view.art.name, view.art.row, view.art.col)
     s.anim.frame = frame % s.anim.sprite.count
     s.anim:draw()
   end
+  s.live:attach(s.buf, view.slots)
   sync()
 end
 
@@ -82,21 +99,25 @@ local function queue_render()
   end
 end
 
-local function move(step)
-  local n = #state.items
-  if n == 0 then
-    return
+local function move(dir)
+  if #state.items > 0 then
+    state.index = require("pacman.dashboard.view").step(state.items, state.index, dir)
+    select()
   end
-  state.index = (state.index - 1 + step) % n + 1
-  local it = state.items[state.index]
-  vim.api.nvim_win_set_cursor(0, { it.line, it.col })
+end
+
+local function cycle(step)
+  if #state.items > 0 then
+    state.index = (state.index - 1 + step) % #state.items + 1
+    select()
+  end
 end
 
 local function nearest()
   local pos = vim.api.nvim_win_get_cursor(0)
   local best
   for i, it in ipairs(state.items) do
-    if it.line == pos[1] and (not best or it.col <= pos[2]) then
+    if it.line == pos[1] and it.col <= pos[2] and pos[2] < it.stop then
       best = i
     end
   end
@@ -123,12 +144,18 @@ local function set_keys(buf)
       end
     end)
   end
-  for _, key in ipairs({ "j", "<Down>", "<Tab>" }) do
-    map(key, function() move(1) end)
+  for key, dir in pairs({
+    j = "down",
+    k = "up",
+    ["<Down>"] = "down",
+    ["<Up>"] = "up",
+    ["<Left>"] = "left",
+    ["<Right>"] = "right",
+  }) do
+    map(key, function() move(dir) end)
   end
-  for _, key in ipairs({ "k", "<Up>", "<S-Tab>" }) do
-    map(key, function() move(-1) end)
-  end
+  map("<Tab>", function() cycle(1) end)
+  map("<S-Tab>", function() cycle(-1) end)
   map("<CR>", function() run(state.items[state.index]) end)
   map("<LeftRelease>", function()
     local i = nearest()
@@ -146,7 +173,7 @@ local function set_keys(buf)
     end
     sync()
   end)
-  for _, key in ipairs({ "i", "a", "o", "h", "<Left>", "<Right>", "v", "V", "x", "d", "s" }) do
+  for _, key in ipairs({ "i", "a", "o", "h", "v", "V", "x", "d", "s" }) do
     map(key, "<Nop>")
   end
 end
@@ -160,6 +187,7 @@ local function close()
   if s.anim then
     s.anim:pause()
   end
+  s.live:destroy()
   vim.api.nvim_del_augroup_by_id(s.group)
   vim.o.laststatus, vim.o.showtabline = s.saved.laststatus, s.saved.showtabline
   require("pacman.dashboard.sprite").unload()
@@ -189,6 +217,7 @@ function M.open()
     win = win,
     group = group,
     focused = true,
+    live = require("pacman.dashboard.live").new(),
     saved = { laststatus = vim.o.laststatus, showtabline = vim.o.showtabline },
   }
 
@@ -223,10 +252,28 @@ function M.open()
   on({ "FocusGained", "VimResume" }, {
     callback = function()
       state.focused = true
+      state.live:refresh()
       sync()
     end,
   })
-  on({ "WinEnter", "WinLeave", "BufEnter", "BufLeave" }, { callback = function() vim.schedule(sync) end })
+  on({ "WinLeave", "BufLeave" }, { callback = function() vim.schedule(sync) end })
+  on({ "WinEnter", "BufEnter" }, {
+    callback = function()
+      state.live:refresh()
+      vim.schedule(sync)
+    end,
+  })
+  -- Al cerrar btop o lazygit no siempre llega WinEnter.
+  on({ "WinClosed", "TermClose" }, {
+    callback = function()
+      vim.defer_fn(function()
+        if state then
+          state.live:refresh()
+          sync()
+        end
+      end, 60)
+    end,
+  })
   on({ "VimResized", "WinResized" }, { callback = queue_render })
   on("ColorScheme", {
     callback = function()
@@ -261,6 +308,7 @@ function M.status()
     open = true,
     mode = state.mode,
     playing = state.anim ~= nil and state.anim:running(),
+    live = state.live:running(),
     frame = state.anim and state.anim.frame,
     draws = state.anim and state.anim.draws,
     focused = state.focused,

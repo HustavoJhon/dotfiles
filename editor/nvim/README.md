@@ -43,7 +43,7 @@ herramientas. `:checkhealth pacman` muestra qué hay instalado y qué falta.
 | `lua/pacman/core/` | Opciones, atajos, autocomandos, herramientas y activación de LSP |
 | `lua/pacman/theme/` | Paleta única y grupos de color |
 | `lua/pacman/tabline.lua` | Barra superior |
-| `lua/pacman/dashboard/` | Vista, datos, animación y fotogramas |
+| `lua/pacman/dashboard/` | Vista, paneles, datos del sistema y del proyecto, animación y fotogramas |
 | `lua/pacman/plugins/` | Un archivo por área |
 | `lsp/` | Un archivo por servidor |
 | `languages.json` | Herramientas de cada lenguaje; lo leen Neovim y el instalador |
@@ -68,8 +68,23 @@ los saltos de línea solo salen si no son UTF-8 y Unix.
 
 ## Dashboard
 
-`j`/`k` y `Enter` para navegar, letras y números para ir directo, `m` pausa la animación.
-Se vuelve a él con `<leader>h`.
+Las flechas (o `j`/`k`) y `Enter` para navegar, letras y números para ir directo, `m` pausa la
+animación. Se vuelve a él con `<leader>h`.
+
+| Panel | Muestra | Tecla |
+|---|---|---|
+| Sistema | CPU con su historial, temperatura, memoria, disco y carga | `b` abre btop, htop o top |
+| Procesos | Los que más CPU usan (100 % es un núcleo). Solo en Linux | |
+| Proyecto | Lenguajes por número de archivos y herramientas | |
+| Git | Rama, commits por subir o bajar, cambios y últimos commits | `G` abre lazygit |
+| Tareas | Comentarios `TODO`, `FIXME` y `HACK` seguidos de `:` o `(` | `t` los busca |
+
+El proyecto es el de la carpeta actual o, si no es un repositorio, el más reciente. «Por
+bajar» depende del último `git fetch`: el dashboard no usa la red. Los paneles que no caben se
+ocultan, empezando por los menos importantes.
+
+Sistema y procesos se leen cada 2 segundos, y git cada 20 o al volver a la ventana. Sin foco no
+se lee nada.
 
 La animación se detiene sin foco, con otra ventana encima o al salir. Movimiento reducido:
 `PACMAN_REDUCED_MOTION=1`, `vim.g.pacman_reduced_motion = true` o las animaciones del
