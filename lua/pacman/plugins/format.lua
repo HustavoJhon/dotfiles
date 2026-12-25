@@ -37,6 +37,15 @@ local function astro(buf)
   return { plugin and "prettier" or "prettier_astro" }
 end
 
+-- Sin PHP no hay Pint, y el estilo de Intelephense contradice el suyo: en esos
+-- proyectos es mejor no formatear que desordenar el archivo.
+local function php(buf)
+  if vim.fs.root(buf, { "vendor/bin/pint", "pint.json" }) then
+    return { "pint", lsp_format = "never" }
+  end
+  return {}
+end
+
 return {
   {
     "stevearc/conform.nvim",
@@ -58,7 +67,7 @@ return {
         end
       end,
       formatters_by_ft = {
-        php = { "pint" }, -- vendor/bin/pint; sin el, formatea Intelephense
+        php = php,
         javascript = code,
         javascriptreact = code,
         typescript = code,
