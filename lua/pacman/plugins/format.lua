@@ -12,6 +12,22 @@ end
 local function web(buf) return formatter(buf, true) end
 local function markup(buf) return formatter(buf, false) end
 
+-- El estilo de Prettier (comillas, punto y coma) reescribiría archivos enteros
+-- en un proyecto que no lo usa. Ahí formatea TypeScript, que solo ajusta
+-- sangría y espacios. Los archivos sueltos sí usan Prettier.
+local function code(buf)
+  local found = web(buf)
+  if found[1] == "prettier" and vim.fs.root(buf, ".git") then
+    local name = vim.api.nvim_buf_get_name(buf)
+    if
+      not require("conform.formatters.prettier").cwd(nil, { filename = name, dirname = vim.fs.dirname(name) })
+    then
+      return {}
+    end
+  end
+  return found
+end
+
 return {
   {
     "stevearc/conform.nvim",
@@ -34,10 +50,10 @@ return {
       end,
       formatters_by_ft = {
         php = { "pint" }, -- vendor/bin/pint; sin el, formatea Intelephense
-        javascript = web,
-        javascriptreact = web,
-        typescript = web,
-        typescriptreact = web,
+        javascript = code,
+        javascriptreact = code,
+        typescript = code,
+        typescriptreact = code,
         json = web,
         jsonc = web,
         css = web,
