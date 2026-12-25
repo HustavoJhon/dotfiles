@@ -87,7 +87,7 @@ var Components = []Component{
 		Description: "Multiplexor de terminal con layouts",
 		Packages:    []string{"zellij"},
 		Default:     true,
-		Links:       []symlink.Link{l("wm/zellij", ".config/zellij", "Zellij")},
+		Links:       []symlink.Link{l("config/terminal/zellij", ".config/zellij", "Zellij")},
 	},
 	{
 		ID:          "tmux",
@@ -95,7 +95,7 @@ var Components = []Component{
 		Description: "Multiplexor de terminal",
 		Packages:    []string{"tmux"},
 		Default:     true,
-		Links:       []symlink.Link{l("wm/tmux/.tmux.conf", ".config/tmux/tmux.conf", "Tmux")},
+		Links:       []symlink.Link{l("config/terminal/tmux/.tmux.conf", ".config/tmux/tmux.conf", "Tmux")},
 	},
 	{
 		ID:          "starship",
@@ -112,7 +112,7 @@ var Components = []Component{
 		Packages:    []string{"kitty"},
 		Platform:    NotOmarchy,
 		Default:     true,
-		Links:       []symlink.Link{l("term/kitty", ".config/kitty", "Kitty")},
+		Links:       []symlink.Link{l("config/terminal/kitty", ".config/kitty", "Kitty")},
 	},
 	{
 		ID:          "ghostty",
@@ -121,7 +121,7 @@ var Components = []Component{
 		Description: "Terminal nativa por GPU",
 		Packages:    []string{"ghostty"},
 		Platform:    NotOmarchy,
-		Links:       []symlink.Link{l("term/ghostty/config", ".config/ghostty/config", "Ghostty")},
+		Links:       []symlink.Link{l("config/terminal/ghostty/config", ".config/ghostty/config", "Ghostty")},
 	},
 	{
 		ID:          "wezterm",
@@ -129,7 +129,7 @@ var Components = []Component{
 		Name:        "WezTerm",
 		Description: "Terminal configurable en Lua",
 		Packages:    []string{"wezterm"},
-		Links:       []symlink.Link{l("term/wezterm/.wezterm.lua", ".wezterm.lua", "WezTerm")},
+		Links:       []symlink.Link{l("config/terminal/wezterm/.wezterm.lua", ".wezterm.lua", "WezTerm")},
 	},
 	{
 		ID:          "fastfetch",
@@ -138,7 +138,7 @@ var Components = []Component{
 		Packages:    []string{"fastfetch"},
 		Platform:    NotOmarchy,
 		Default:     true,
-		Links:       []symlink.Link{l("term/fastfetch", ".config/fastfetch", "Fastfetch")},
+		Links:       []symlink.Link{l("config/terminal/fastfetch", ".config/fastfetch", "Fastfetch")},
 	},
 	{
 		ID:          "hyprland",
