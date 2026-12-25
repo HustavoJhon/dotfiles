@@ -107,11 +107,11 @@ make omarchy-sync                    # traer al repo cambios hechos en vivo
 
 | Qué | Dónde |
 |---|---|
-| Hyprland (Lua): atajos, input, apariencia, idle, lock | [`omarchy/hypr/`](omarchy/hypr) |
-| Barra, widgets e idle del shell | [`omarchy/config/`](omarchy/config) |
-| Logo y salvapantallas PACMAN | [`omarchy/branding/`](omarchy/branding) |
-| Temas propios con fondos | [`omarchy/themes/`](omarchy/themes) |
-| Kitty, Ghostty y Fastfetch que siguen el tema | [`kitty`](omarchy/kitty) · [`ghostty`](omarchy/ghostty) · [`fastfetch`](omarchy/fastfetch) |
+| Hyprland (Lua): atajos, input, apariencia, idle, lock | [`platforms/omarchy/hypr/`](platforms/omarchy/hypr) |
+| Barra, widgets e idle del shell | [`platforms/omarchy/config/`](platforms/omarchy/config) |
+| Logo y salvapantallas PACMAN | [`platforms/omarchy/branding/`](platforms/omarchy/branding) |
+| Temas propios con fondos | [`platforms/omarchy/themes/`](platforms/omarchy/themes) |
+| Kitty, Ghostty y Fastfetch que siguen el tema | [`kitty`](platforms/omarchy/kitty) · [`ghostty`](platforms/omarchy/ghostty) · [`fastfetch`](platforms/omarchy/fastfetch) |
 
 Guía completa: [docs/OMARCHY.md](docs/OMARCHY.md)
 
