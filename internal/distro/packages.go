@@ -2,6 +2,7 @@ package distro
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"strings"
 	"time"
@@ -54,7 +55,8 @@ func output(name string, args ...string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Env = append(cmd.Environ(), "LC_ALL=C")
+	// dnf logs to the state dir even for queries: keep it out of $HOME.
+	cmd.Env = append(cmd.Environ(), "LC_ALL=C", "XDG_STATE_HOME="+os.TempDir())
 	out, _ := cmd.Output()
 	return string(out)
 }
