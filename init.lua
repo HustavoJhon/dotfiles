@@ -7,3 +7,4 @@ end
 require("pacman.core")
 require("pacman.lazy")
 require("pacman.core.lsp").setup()
+require("pacman.dashboard").setup()
