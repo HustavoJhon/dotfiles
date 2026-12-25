@@ -157,5 +157,42 @@ test("PHP: solo usa lo que el proyecto y el equipo tienen", function()
   eq({ plain.uses_pint, plain.pint, plain.phpstan_root }, { false, false, nil }, "sin herramientas")
 end)
 
+test("barra superior: nombres repetidos llevan su carpeta", function()
+  local names = require("pacman.tabline").names
+  eq(names({ "/a/x/init.lua", "/a/y/init.lua", "/a/main.go", "" }), {
+    "x/init.lua",
+    "y/init.lua",
+    "main.go",
+    "sin nombre",
+  })
+end)
+
+test("barra superior: el archivo activo siempre cabe", function()
+  local fit = require("pacman.tabline").fit
+  eq({ fit({ 10, 10, 10 }, 2, 40) }, { 1, 3 }, "caben todos")
+  eq({ fit({ 10, 10, 10, 10 }, 4, 20) }, { 3, 4 }, "último activo")
+  eq({ fit({ 10, 10, 10 }, 2, 5) }, { 2, 2 }, "sin espacio")
+end)
+
+test("barra superior: se dibuja y escapa los nombres", function()
+  local tabline = require("pacman.tabline")
+  local buf = vim.fn.bufadd(vim.fn.tempname() .. "/100%l.txt")
+  vim.bo[buf].buflisted = true
+  local res = vim.api.nvim_eval_statusline(tabline.render(), { use_tabline = true, maxwidth = 200 })
+  assert(res.str:find("100%l.txt", 1, true), res.str)
+end)
+
+test("barra superior: función bajo el cursor", function()
+  local buf = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_set_current_buf(buf)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "function M:play()", "  local x = 1", "end", "", "y = 2" })
+  vim.treesitter.start(buf, "lua")
+  vim.treesitter.get_parser(buf, "lua"):parse()
+  vim.api.nvim_win_set_cursor(0, { 2, 4 })
+  eq(require("pacman.tabline").symbol(buf), "M:play")
+  vim.api.nvim_win_set_cursor(0, { 5, 0 })
+  eq(require("pacman.tabline").symbol(buf), "")
+end)
+
 io.stdout:write(("\n%d pruebas, %d fallos\n"):format(total, failed))
 os.exit(failed == 0 and 0 or 1)

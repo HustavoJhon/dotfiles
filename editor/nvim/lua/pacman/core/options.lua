@@ -42,7 +42,7 @@ o.list = true
 vim.opt.listchars = { tab = "  ", trail = "·", nbsp = "␣", extends = "›", precedes = "‹" }
 vim.opt.fillchars =
   { eob = " ", fold = " ", foldopen = "\u{f47c}", foldclose = "\u{f460}", foldsep = " ", diff = "╱" }
-vim.opt.shortmess:append({ I = true, W = true, c = true })
+vim.opt.shortmess:append({ I = true, W = true, c = true, S = true })
 
 -- Edición
 o.expandtab = true

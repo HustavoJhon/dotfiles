@@ -27,7 +27,8 @@ require("lazy").setup({
   checker = { enabled = false },
   change_detection = { enabled = false },
   rocks = { enabled = false },
-  ui = { border = "rounded", title = " PACMAN · plugins " },
+  -- Sin fondo oscurecido: heredaría 'winborder' y dibujaría un marco sobre las barras.
+  ui = { border = "rounded", title = " PACMAN · plugins ", backdrop = 100 },
   performance = {
     cache = { enabled = vim.loader.enabled }, -- lo decide pacman.core.loader
     rtp = {

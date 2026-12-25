@@ -42,6 +42,7 @@ herramientas. `:checkhealth pacman` muestra qué hay instalado y qué falta.
 |---|---|
 | `lua/pacman/core/` | Opciones, atajos, autocomandos, herramientas y activación de LSP |
 | `lua/pacman/theme/` | Paleta única y grupos de color |
+| `lua/pacman/tabline.lua` | Barra superior |
 | `lua/pacman/dashboard/` | Vista, datos, animación y fotogramas |
 | `lua/pacman/plugins/` | Un archivo por área |
 | `lsp/` | Un archivo por servidor |
@@ -49,6 +50,21 @@ herramientas. `:checkhealth pacman` muestra qué hay instalado y qué falta.
 | `shell/n.sh` | Función `n` para Bash y Zsh |
 | `tests/run.lua` | Pruebas sin red: `nvim -l tests/run.lua` |
 | `scripts/render_pinguino.lua` | Renderizador 3D que genera los fotogramas |
+
+## Barras
+
+Arriba, de izquierda a derecha:
+
+- el proyecto;
+- los archivos abiertos, con `●` si falta guardar y el número de errores. Se cambia con
+  `Shift+h`/`Shift+l` o con un clic, y el botón central cierra. Si no caben, `‹2` y `3›`
+  cuentan los ocultos;
+- la función o clase donde está el cursor (necesita el parser del lenguaje);
+- las pestañas, si hay más de una.
+
+Abajo: modo, rama y cambios de git, ruta, diagnósticos, búsqueda, selección, formato al
+guardar si está activo, servidor LSP, tipo de archivo, sangría y posición. La codificación y
+los saltos de línea solo salen si no son UTF-8 y Unix.
 
 ## Dashboard
 

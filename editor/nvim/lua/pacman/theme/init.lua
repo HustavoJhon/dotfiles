@@ -35,10 +35,22 @@ function M.highlights()
     Directory = { fg = p.lilac },
     Title = { fg = p.pink, bold = true },
     PacmanYank = { fg = p.bg, bg = p.lilac },
-    StatusLine = { fg = p.fg_dim, bg = p.bg_soft },
-    StatusLineNC = { fg = p.gray, bg = p.bg_soft },
+    StatusLine = { fg = p.fg_dim, bg = p.bg },
+    StatusLineNC = { fg = p.gray, bg = p.bg },
+    TabLineFill = { fg = p.gray, bg = p.bg },
     TabLineSel = { fg = p.bg, bg = p.pink, bold = true },
     QuickFixLine = { bg = p.plum },
+
+    -- Barra superior: cada píldora y sus extremos redondeados
+    PacmanTab = { fg = p.fg_dim, bg = p.bg1 },
+    PacmanTabCap = { fg = p.bg1, bg = p.bg },
+    PacmanTabActive = { fg = p.bg, bg = p.pink, bold = true },
+    PacmanTabActiveCap = { fg = p.pink, bg = p.bg },
+    PacmanTabProject = { fg = p.bg, bg = p.lilac, bold = true },
+    PacmanTabProjectCap = { fg = p.lilac, bg = p.bg },
+    PacmanTabSymbol = { fg = p.lilac, bg = p.bg1 },
+    PacmanTabSymbolCap = { fg = p.bg1, bg = p.bg },
+    PacmanTabMore = { fg = p.gray, bg = p.bg },
 
     -- Diagnósticos sin fondo en la columna de signos
     DiagnosticSignError = { fg = p.red },
@@ -154,7 +166,7 @@ function M.lualine()
     return {
       a = { fg = p.bg, bg = color, gui = "bold" },
       b = { fg = p.fg_soft, bg = p.bg1 },
-      c = { fg = p.fg_dim, bg = p.bg_soft },
+      c = { fg = p.fg_dim, bg = p.bg },
     }
   end
   return {
