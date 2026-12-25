@@ -48,22 +48,22 @@ herramientas. `:checkhealth pacman` muestra qué hay instalado y qué falta.
 | `languages.json` | Herramientas de cada lenguaje; lo leen Neovim y el instalador |
 | `shell/n.sh` | Función `n` para Bash y Zsh |
 | `tests/run.lua` | Pruebas sin red: `nvim -l tests/run.lua` |
-| `scripts/render_pinguino.lua` | Renderizador 3D que genera los fotogramas |
+| `scripts/render_banner.lua` | Renderizador 3D que genera los fotogramas |
 
 ## Dashboard
 
-`j`/`k` y `Enter` para navegar, letras y números para ir directo, `m` pausa la animación.
+`j`/`k` y `Enter` para navegar, letras y números para ir directo, `m` pausa o repite la animación.
 Se vuelve a él con `<leader>h`.
 
-La animación se detiene sin foco, con otra ventana encima o al salir. Movimiento reducido:
+El banner se anima una vez al abrir y se queda fijo. La animación se detiene sin foco, con otra ventana encima o al salir. Movimiento reducido:
 `PACMAN_REDUCED_MOTION=1`, `vim.g.pacman_reduced_motion = true` o las animaciones del
 escritorio desactivadas. También queda fija por SSH y en terminales que no declaran color de
-24 bits; `m` la activa y `PACMAN_REDUCED_MOTION=0` la fuerza siempre.
+24 bits; `m` la reproduce y `PACMAN_REDUCED_MOTION=0` la fuerza siempre.
 
-Para cambiar el pingüino, edita la escena y ejecuta:
+Para cambiar el banner, edita la escena y ejecuta:
 
 ```bash
-nvim -l scripts/render_pinguino.lua
+nvim -l scripts/render_banner.lua
 ```
 
 ## Notas

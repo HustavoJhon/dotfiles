@@ -166,47 +166,34 @@ local function stack(...)
   return out
 end
 
+local GAP = 4
+local FULL, BRIEF = { { 5, 4 }, { 3, 3 }, { 2, 2 } }, { {} }
+
 -- Devuelve el primer panel que quepa en `rows`, del más completo al más simple.
-local function fit(rows, w, variants)
+-- El banner ya lleva el rótulo; el de texto solo se usa cuando no lo hay.
+local function fit(rows, w, variants, title)
   for _, v in ipairs(variants) do
-    local content = v[1] and stack(center(logo(), w), actions(w), recents(w, v[1], v[2]), info(w))
-      or stack(center(logo(), w), actions(w), info(w))
+    local blocks = title and { center(logo(), w) } or {}
+    blocks[#blocks + 1] = actions(w)
+    if v[1] then
+      blocks[#blocks + 1] = recents(w, v[1], v[2])
+    end
+    blocks[#blocks + 1] = info(w)
+    local content = stack(unpack(blocks))
     if #content <= rows then
       return content
     end
   end
 end
 
-local GAP = 4
-local FULL = { { 5, 4 }, { 3, 3 }, { 2, 2 }, {} }
-
-local function wide(name, cols, rows)
+-- Banner arriba y panel debajo.
+local function tall(name, cols, rows, variants)
   local aw, ah = sprite.size(name)
-  if cols < aw + 52 or rows < ah + 1 then
+  local w = math.min(math.max(56, math.min(aw, 72)), cols - 4)
+  if cols < aw or w < 42 then
     return
   end
-  local w = math.min(56, cols - aw - 2 * GAP)
-  local content = fit(rows, w, FULL)
-  if content then
-    local left = math.floor((cols - aw - GAP - w) / 2)
-    return {
-      mode = "ancha",
-      content = content,
-      w = w,
-      left = left + aw + GAP,
-      top = math.floor((rows - #content) / 2),
-      art = { name = name, row = math.floor((rows - ah) / 2), col = left, rows = ah },
-    }
-  end
-end
-
-local function tall(name, cols, rows)
-  local aw, ah = sprite.size(name)
-  local w = 56
-  if cols < math.max(aw, w) + 4 then
-    return
-  end
-  local content = fit(rows - ah - 1, w, FULL)
+  local content = fit(rows - ah - 1, w, variants)
   if content then
     local top = math.floor((rows - ah - 1 - #content) / 2)
     return {
@@ -220,45 +207,58 @@ local function tall(name, cols, rows)
   end
 end
 
--- Ventana pequeña: pingüino estatico y, si tampoco cabe, solo los accesos.
+-- Ventana baja y ancha: banner a la izquierda.
+local function wide(name, cols, rows, variants)
+  local aw, ah = sprite.size(name)
+  if cols < aw + GAP + 46 or rows < ah then
+    return
+  end
+  local w = math.min(56, cols - aw - GAP - 2)
+  local content = fit(rows, w, variants)
+  if content then
+    local left = math.floor((cols - aw - GAP - w) / 2)
+    return {
+      mode = "ancha",
+      content = content,
+      w = w,
+      left = left + aw + GAP,
+      top = math.floor((rows - #content) / 2),
+      art = { name = name, row = math.floor((rows - ah) / 2), col = left, rows = ah },
+    }
+  end
+end
+
+-- Donde no cabe ningún banner: rótulo de texto y accesos, o solo los accesos.
 local function small(cols, rows)
-  local aw, ah = sprite.size("mini")
-  -- Baja pero ancha (80x24, por ejemplo): pingüino al lado.
-  local side = math.min(50, cols - aw - GAP - 2)
-  if side >= 42 and rows >= ah then
-    local content = fit(rows, side, { {} })
-    if content then
-      local left = math.floor((cols - aw - GAP - side) / 2)
-      return {
-        mode = "pequeña",
-        content = content,
-        w = side,
-        left = left + aw + GAP,
-        top = math.floor((rows - #content) / 2),
-        art = { name = "mini", row = math.floor((rows - ah) / 2), col = left, rows = ah },
-      }
+  local w = math.max(20, math.min(50, cols - 4))
+  local content = w >= LOGO_W and fit(rows, w, BRIEF, true) or actions(w)
+  return {
+    mode = "pequeña",
+    content = content,
+    w = w,
+    left = math.max(0, math.floor((cols - w) / 2)),
+    top = math.max(0, math.floor((rows - #content) / 2)),
+  }
+end
+
+-- El banner más grande que deje sitio a los recientes; si ninguno, sin ellos.
+local function choose(cols, rows)
+  for _, variants in ipairs({ FULL, BRIEF }) do
+    for _, name in ipairs({ "grande", "mediano", "pequeno", "mini" }) do
+      if name ~= "mini" or variants == BRIEF then
+        local v = tall(name, cols, rows, variants) or wide(name, cols, rows, variants)
+        if v then
+          return v
+        end
+      end
     end
   end
-  local w = math.max(20, math.min(50, cols - 4))
-  local content = w >= LOGO_W and fit(rows, w, { {} }) or actions(w)
-  local out = { mode = "pequeña", content = content, w = w, left = math.max(0, math.floor((cols - w) / 2)) }
-  if cols >= aw and rows >= ah + 1 + #content then
-    local top = math.floor((rows - ah - 1 - #content) / 2)
-    out.top = top + ah + 1
-    out.art = { name = "mini", row = top, col = math.floor((cols - aw) / 2), rows = ah }
-  else
-    out.top = math.max(0, math.floor((rows - #content) / 2))
-  end
-  return out
+  return small(cols, rows)
 end
 
 ---@return table { lines, marks, items, mode, art = { name, row, col }? }
 function M.compose(cols, rows)
-  local v = wide("grande", cols, rows)
-    or tall("grande", cols, rows)
-    or wide("mediano", cols, rows)
-    or tall("mediano", cols, rows)
-    or small(cols, rows)
+  local v = choose(cols, rows)
   local content, left, top = v.content, v.left, v.top
 
   local out = { lines = {}, marks = {}, items = {}, art = v.art, mode = v.mode }

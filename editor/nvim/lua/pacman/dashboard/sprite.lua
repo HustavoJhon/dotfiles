@@ -1,66 +1,56 @@
--- Lee los fotogramas precalculados y los convierte en trozos de texto virtual.
-local palette = require("pacman.theme.palette")
-local blend = require("pacman.theme").blend
+-- Lee los fotogramas del banner y los convierte en trozos de texto virtual.
+-- Cada celda es un medio bloque: dos píxeles, uno en el texto y otro en el fondo.
+local colors = require("pacman.dashboard.banner_colors").list
 
 local M = {}
 
-local LEVELS = 12
-local GLYPHS = { "·", ":", "~", "+", "=", "x", "*", "o", "%", "#", "@", "@" }
+local used = {} -- grupos ya creados: nombre -> { color superior, color inferior }
 
--- Rampa de luz por material: sombra, tono medio y brillo.
-local RAMPS = {
-  a = { "#2b1f33", "#7a4a78", "#d9b8ec" }, -- cuerpo
-  b = { "#6b5d52", "#e2d0a8", "#fffaea" }, -- vientre
-  c = { "#7a3410", palette.orange, "#ffd27a" }, -- pico y pies
-  d = { "#6e3348", palette.pink, "#ffd3df" }, -- bufanda
-  e = { "#8a5a10", palette.yellow, "#fff3b0" }, -- pac-man
-  f = { "#54406f", palette.lilac, "#f3e8ff" }, -- fantasma
-  g = { palette.fg_dim, palette.fg_soft, palette.fg_bright }, -- puntos
-  k = { palette.fg_dim, palette.fg_soft, palette.fg_bright }, -- puntos por delante de un cuerpo
-  h = { palette.fg_soft, palette.fg_bright, "#ffffff" }, -- ojos del fantasma
-  i = { "#141617", palette.bg_dark, "#8f8a99" }, -- pupilas
-  j = { "#302e2e", "#463f44", "#5d5059" }, -- sombra en el suelo
-}
-
-local function ramp(colors, t)
-  if t < 0.55 then
-    return blend(colors[1], colors[2], t / 0.55)
-  end
-  return blend(colors[2], colors[3], (t - 0.55) / 0.45)
+local function define(name, pair)
+  local fg, bg = colors[pair[1]], colors[pair[2]]
+  vim.api.nvim_set_hl(0, name, {
+    fg = fg.hex,
+    ctermfg = fg.cterm,
+    bg = bg and bg.hex,
+    ctermbg = bg and bg.cterm,
+  })
 end
 
+-- Un cambio de tema borra los grupos: se vuelven a crear los ya usados.
 function M.set_highlights()
-  for letter, colors in pairs(RAMPS) do
-    for level = 1, LEVELS do
-      local color = ramp(colors, (level - 1) / (LEVELS - 1))
-      local hl = { fg = color }
-      if letter ~= "g" and letter ~= "j" then
-        -- El fondo da volumen; el carácter, algo más claro, da textura.
-        hl.bg = letter == "k" and palette.plum or blend(color, palette.bg_dark, 0.3)
-      end
-      vim.api.nvim_set_hl(0, "PacmanArt_" .. letter .. level, hl)
-    end
+  for name, pair in pairs(used) do
+    define(name, pair)
   end
+end
+
+local function group(fg, bg)
+  local name = ("PacmanArt_%d_%d"):format(fg, bg)
+  if not used[name] then
+    used[name] = { fg, bg }
+    define(name, used[name])
+  end
+  return name
 end
 
 local chunk_cache = {} -- fila codificada -> trozos; muchas filas se repiten
 
-local function decode(row)
+function M.decode(row)
   local chunks = chunk_cache[row]
   if chunks then
     return chunks
   end
   chunks = {}
   for i = 1, #row, 3 do
-    local letter, level, count = row:sub(i, i), row:byte(i + 1) - 64, row:byte(i + 2) - 47
-    if letter == "." then
+    local top, bottom, count = row:byte(i) - 32, row:byte(i + 1) - 32, row:byte(i + 2) - 47
+    -- El color 0 es el fondo de la terminal y se deja sin pintar.
+    if top == 0 and bottom == 0 then
       chunks[#chunks + 1] = { (" "):rep(count) }
-    elseif letter == "g" or letter == "k" then
-      chunks[#chunks + 1] = { ("•"):rep(count), "PacmanArt_" .. letter .. level }
-    elseif letter == "j" then
-      chunks[#chunks + 1] = { ("░"):rep(count), "PacmanArt_j" .. level }
+    elseif top == 0 then
+      chunks[#chunks + 1] = { ("▄"):rep(count), group(bottom, 0) }
+    elseif top == bottom then
+      chunks[#chunks + 1] = { ("█"):rep(count), group(top, 0) }
     else
-      chunks[#chunks + 1] = { GLYPHS[level]:rep(count), "PacmanArt_" .. letter .. level }
+      chunks[#chunks + 1] = { ("▀"):rep(count), group(top, bottom) }
     end
   end
   chunk_cache[row] = chunks
@@ -68,7 +58,7 @@ local function decode(row)
 end
 
 local sprites = {}
-local dir = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)) .. "/frames/"
+local dir = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)) .. "/frames/banner_"
 
 -- Columnas y filas sin leer todos los fotogramas.
 function M.size(name)
@@ -78,7 +68,7 @@ function M.size(name)
   return tonumber(cols), tonumber(rows)
 end
 
----@param name "grande"|"mediano"|"mini"
+---@param name "grande"|"mediano"|"pequeno"|"mini"
 function M.load(name)
   if sprites[name] then
     return sprites[name]
@@ -96,8 +86,6 @@ function M.load(name)
 end
 
 function M.row(sprite, frame, r) return sprite.lines[1 + frame * sprite.rows + r] end
-
-M.decode = decode
 
 -- Libera los fotogramas al cerrar el dashboard.
 function M.unload()
