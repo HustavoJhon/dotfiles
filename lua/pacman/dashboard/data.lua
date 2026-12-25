@@ -1,9 +1,15 @@
 -- Archivos y proyectos recientes.
 local M = {}
 
+-- Se calculan una vez por apertura: redimensionar no vuelve a leer el disco.
+local cache = {}
+local MAX_FILES, MAX_PROJECTS = 5, 4
+
+function M.reset() cache = {} end
+
 local ROOTS = { ".git", "composer.json", "package.json", "Cargo.toml", "pyproject.toml" }
 
-function M.recent_files(limit)
+local function find_files(limit)
   local out, seen = {}, {}
   for _, file in ipairs(vim.v.oldfiles) do
     if #out >= limit then
@@ -23,7 +29,7 @@ end
 
 -- Primero los proyectos de los archivos recientes; el resto se completa con los
 -- repositorios de vim.g.pacman_project_dirs ordenados por actividad de git.
-function M.recent_projects(limit)
+local function find_projects(limit)
   local out, seen = {}, {}
   local function add(root)
     if root and not seen[root] and root ~= vim.env.HOME and #out < limit then
@@ -56,6 +62,16 @@ function M.recent_projects(limit)
     end
   end
   return out
+end
+
+function M.recent_files(limit)
+  cache.files = cache.files or find_files(MAX_FILES)
+  return vim.list_slice(cache.files, 1, limit)
+end
+
+function M.recent_projects(limit)
+  cache.projects = cache.projects or find_projects(MAX_PROJECTS)
+  return vim.list_slice(cache.projects, 1, limit)
 end
 
 -- Acorta por la izquierda conservando el nombre del archivo.

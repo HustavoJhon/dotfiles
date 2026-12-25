@@ -69,6 +69,19 @@ local function render()
   sync()
 end
 
+-- Un solo redibujo aunque lleguen varios eventos de tamaño seguidos.
+local function queue_render()
+  if state and not state.queued then
+    state.queued = true
+    vim.schedule(function()
+      if state then
+        state.queued = false
+        render()
+      end
+    end)
+  end
+end
+
 local function move(step)
   local n = #state.items
   if n == 0 then
@@ -164,6 +177,7 @@ function M.open()
     return
   end
 
+  require("pacman.dashboard.data").reset()
   require("pacman.dashboard.view").set_highlights()
   require("pacman.dashboard.sprite").set_highlights()
 
@@ -213,14 +227,14 @@ function M.open()
     end,
   })
   on({ "WinEnter", "WinLeave", "BufEnter", "BufLeave" }, { callback = function() vim.schedule(sync) end })
-  on({ "VimResized", "WinResized" }, { callback = function() vim.schedule(render) end })
+  on({ "VimResized", "WinResized" }, { callback = queue_render })
   on("ColorScheme", {
     callback = function()
       require("pacman.dashboard.view").set_highlights()
       require("pacman.dashboard.sprite").set_highlights()
     end,
   })
-  on("User", { pattern = "LazyVimStarted", callback = function() vim.schedule(render) end })
+  on("User", { pattern = "LazyVimStarted", callback = queue_render })
   on({ "BufWipeout", "VimLeavePre" }, {
     callback = function(ev)
       if ev.event == "VimLeavePre" or ev.buf == buf then
