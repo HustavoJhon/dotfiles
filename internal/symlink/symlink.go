@@ -32,6 +32,9 @@ type Manager struct {
 	DryRun      bool
 	// Out receives human readable progress. Never os.Stdout while a TUI runs.
 	Out io.Writer
+	// Stamp names the backup directory. Set it to group several managers
+	// into one backup; by default it is the current time.
+	Stamp string
 	// now is overridable for tests.
 	now func() time.Time
 }
@@ -135,7 +138,11 @@ func (m *Manager) Retire(dest string) error {
 
 // BackupDir is where replaced files go: ~/.dotfiles-backup/links/<timestamp>.
 func (m *Manager) BackupDir() string {
-	return filepath.Join(m.HomeDir, ".dotfiles-backup", "links", m.now().Format("20060102-150405"))
+	stamp := m.Stamp
+	if stamp == "" {
+		stamp = m.now().Format("20060102-150405")
+	}
+	return filepath.Join(m.linksRoot(), stamp)
 }
 
 func (m *Manager) backupPath(dest string) (string, error) {
