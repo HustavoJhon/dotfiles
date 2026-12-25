@@ -15,6 +15,16 @@ M.servers = {
   "vtsls",
 }
 
+-- Solo los que están instalados: cada lenguaje es opcional.
+function M.enable()
+  for _, name in ipairs(M.servers) do
+    local config = vim.lsp.config[name]
+    if config and type(config.cmd) == "table" and vim.fn.executable(config.cmd[1]) == 1 then
+      vim.lsp.enable(name)
+    end
+  end
+end
+
 local function on_attach(ev)
   local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
   local function map(lhs, rhs, desc, mode)
@@ -74,7 +84,7 @@ function M.setup()
     callback = function()
       require("blink.cmp") -- registra sus capacidades en vim.lsp.config("*")
       vim.lsp.config("*", { root_markers = { ".git" } })
-      vim.lsp.enable(M.servers)
+      M.enable()
     end,
   })
 end

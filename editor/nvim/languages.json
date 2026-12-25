@@ -1,0 +1,110 @@
+{
+  "min_neovim": "0.12.0",
+  "base": {
+    "mason": [],
+    "npm": [],
+    "parsers": ["diff", "git_rebase", "gitcommit", "gitignore", "json", "lua", "markdown", "markdown_inline", "query", "regex", "toml", "vim", "vimdoc", "xml", "yaml"]
+  },
+  "languages": [
+    {
+      "id": "web",
+      "name": "HTML, CSS y JSON",
+      "mb": 75,
+      "node": true,
+      "mason": [],
+      "npm": ["vscode-langservers-extracted", "htmlhint", "prettier"],
+      "parsers": ["css", "html", "scss"],
+      "servers": ["cssls", "html", "jsonls"]
+    },
+    {
+      "id": "typescript",
+      "name": "JavaScript, TypeScript y React",
+      "mb": 45,
+      "node": true,
+      "mason": ["vtsls"],
+      "npm": ["prettier"],
+      "parsers": ["javascript", "jsdoc", "tsx", "typescript"],
+      "servers": ["vtsls"]
+    },
+    {
+      "id": "astro",
+      "name": "Astro",
+      "mb": 100,
+      "node": true,
+      "mason": ["astro-language-server"],
+      "npm": ["prettier", "prettier-plugin-astro"],
+      "parsers": ["astro", "css", "html", "javascript", "tsx", "typescript"],
+      "servers": ["astro"]
+    },
+    {
+      "id": "php",
+      "name": "PHP y Laravel",
+      "mb": 145,
+      "node": true,
+      "mason": ["intelephense"],
+      "npm": [],
+      "parsers": ["blade", "html", "php", "phpdoc"],
+      "servers": ["intelephense"]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "mb": 70,
+      "node": true,
+      "mason": ["ruff"],
+      "npm": ["basedpyright"],
+      "parsers": ["python"],
+      "servers": ["basedpyright", "ruff"]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "mb": 45,
+      "node": false,
+      "mason": ["rust-analyzer"],
+      "npm": [],
+      "parsers": ["rust"],
+      "servers": ["rust_analyzer"]
+    },
+    {
+      "id": "bash",
+      "name": "Bash",
+      "mb": 40,
+      "node": true,
+      "mason": ["bash-language-server", "shellcheck", "shfmt"],
+      "npm": [],
+      "parsers": ["bash"],
+      "servers": ["bashls"]
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "mb": 35,
+      "node": false,
+      "mason": ["lua-language-server", "stylua"],
+      "npm": [],
+      "parsers": ["luadoc"],
+      "servers": ["lua_ls"]
+    },
+    {
+      "id": "docker",
+      "name": "Dockerfile",
+      "mb": 50,
+      "node": false,
+      "mason": ["hadolint"],
+      "npm": [],
+      "parsers": ["dockerfile"],
+      "servers": []
+    },
+    {
+      "id": "sql",
+      "name": "SQL (solo colores)",
+      "mb": 5,
+      "node": false,
+      "mason": [],
+      "npm": [],
+      "parsers": ["sql"],
+      "servers": []
+    }
+  ]
+}
