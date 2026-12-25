@@ -388,7 +388,8 @@ func (m Model) doneView() string {
 				"omarchy restart terminal             # recargar terminales")
 		case "nvim":
 			next = append(next,
-				"n                                    # PACMAN Neovim (en una terminal nueva)",
+				"source ~/.bashrc                     # solo en terminales ya abiertas",
+				"n                                    # PACMAN Neovim",
 				"nvim                                 # tu Neovim de siempre")
 		case "zsh":
 			next = append(next, "exec zsh                             # recargar la shell")

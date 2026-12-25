@@ -391,7 +391,8 @@ func (inst *Installer) appendShellBlock(rc string, data []byte, res *Result) err
 		return err
 	}
 	res.logf("  ~ respaldo: %s", backup)
-	res.logf("  ✓ función n en ~/.bashrc (abre una terminal nueva)")
+	res.logf("  ✓ función n en ~/.bashrc")
+	res.logf("    las terminales ya abiertas siguen con la n anterior: ejecuta en ellas `source ~/.bashrc`")
 	return nil
 }
 
