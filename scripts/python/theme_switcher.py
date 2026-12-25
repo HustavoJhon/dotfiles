@@ -29,7 +29,7 @@ THEMES = {
 
 DOTFILES_DIR = Path(os.getenv("DOTFILES_DIR", "."))
 
-KITTY_CONFIG_DIR = DOTFILES_DIR / "configs" / "kitty"
+KITTY_CONFIG_DIR = DOTFILES_DIR / "config" / "terminal" / "kitty"
 KITTY_TARGET = Path.home() / ".config" / "kitty"
 
 BAT_CONFIG = Path.home() / ".config" / "bat" / "config"
