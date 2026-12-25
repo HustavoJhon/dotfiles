@@ -216,7 +216,14 @@ function M.setup()
   end
   -- En diferido: quickfix y otros paneles fijan su tipo después de BufEnter.
   on({ "BufEnter", "BufFilePost" }, vim.schedule_wrap(update))
-  on({ "BufModifiedSet", "DiagnosticChanged" }, function() vim.cmd.redrawtabline() end)
+  on("DiagnosticChanged", function() vim.cmd.redrawtabline() end)
+  -- Neovim 0.13 sustituyó BufModifiedSet por OptionSet con el patrón "modified".
+  local old = vim.fn.exists("##BufModifiedSet") == 1
+  vim.api.nvim_create_autocmd(old and "BufModifiedSet" or "OptionSet", {
+    group = group,
+    pattern = old and "*" or "modified",
+    callback = function() vim.cmd.redrawtabline() end,
+  })
   on("BufDelete", vim.schedule_wrap(function() vim.cmd.redrawtabline() end))
   on("DirChanged", function() roots = {} end)
   -- Solo se redibuja al cambiar de función, no con cada movimiento.
