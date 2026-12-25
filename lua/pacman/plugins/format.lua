@@ -1,10 +1,16 @@
 -- Prioriza lo que define cada proyecto y recurre al LSP si no hay formateador.
-local function web(buf)
-  if vim.fs.root(buf, { "biome.json", "biome.jsonc" }) then
+local function formatter(buf, biome)
+  if vim.fs.root(buf, { ".oxfmtrc.json", ".oxfmtrc.jsonc" }) then
+    return { "oxfmt" }
+  end
+  if biome and vim.fs.root(buf, { "biome.json", "biome.jsonc" }) then
     return { "biome" }
   end
   return { "prettier" }
 end
+
+local function web(buf) return formatter(buf, true) end
+local function markup(buf) return formatter(buf, false) end
 
 return {
   {
@@ -35,10 +41,10 @@ return {
         json = web,
         jsonc = web,
         css = web,
-        scss = { "prettier" },
-        html = { "prettier" },
-        yaml = { "prettier" },
-        markdown = { "prettier" },
+        scss = markup,
+        html = markup,
+        yaml = markup,
+        markdown = markup,
         astro = { "prettier_astro" },
         python = { "ruff_organize_imports", "ruff_format" },
         rust = { "rustfmt" },
@@ -47,8 +53,7 @@ return {
         lua = { "stylua" },
       },
       formatters = {
-        -- Prettier con el plugin de Astro (ver core/tools.lua). Respeta el
-        -- .prettierrc del proyecto.
+        -- Para proyectos Astro sin Prettier propio (ver core/tools.lua).
         prettier_astro = function()
           local dir = require("pacman.core.tools").npm_dir
           return {
@@ -61,6 +66,10 @@ return {
             },
           }
         end,
+        -- La configuración puede estar por encima de un vite.config.ts.
+        oxfmt = {
+          cwd = function(_, ctx) return vim.fs.root(ctx.dirname, { ".oxfmtrc.json", ".oxfmtrc.jsonc" }) end,
+        },
         shfmt = { prepend_args = { "-i", "2", "-ci" } },
         -- Pint es un script de PHP: solo sirve si PHP está instalado.
         pint = { condition = function() return vim.fn.executable("php") == 1 end },
