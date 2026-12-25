@@ -147,7 +147,7 @@ En **WSL** se instala igual que en Linux.
 En **Windows nativo** no hay instalador. La configuración está preparada, pero no se ha probado:
 
 ```powershell
-New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\nvim-pacman" -Target "C:\ruta\dotfiles\editor\nvim"
+New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\nvim-pacman" -Target "C:\ruta\dotfiles\config\editor\nvim"
 function n { $env:NVIM_APPNAME = 'nvim-pacman'; try { nvim @args } finally { $env:NVIM_APPNAME = $null } }
 ```
 

@@ -1,5 +1,7 @@
 # PLAN DE REFACTORIZACIÓN — PACMAN
 
+> Documento histórico: sus rutas no son las actuales. Ver [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## RESUMEN EJECUTIVO
 
 Transformar el repositorio actual de dotfiles (estructura plana con configuraciones duplicadas por distro) en una plataforma moderna con instalador TUI en Go, detección automática de distribución, sistema modular de paquetes y gestión inteligente de symlinks/backups.

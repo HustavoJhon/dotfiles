@@ -6,7 +6,7 @@ barra (Quickshell) y config de Hyprland en **Lua**. PACMAN lo detecta
 
 | En Omarchy | Fuera de Omarchy |
 |---|---|
-| módulo **omarchy** (overrides en Lua) | módulo **hyprland** (`wm/hypr`, formato `.conf`) |
+| módulo **omarchy** (overrides en Lua) | módulo **hyprland** (`config/window-manager/hypr`, formato `.conf`) |
 | kitty / ghostty / fastfetch que siguen el tema activo | kitty / ghostty / fastfetch con tema propio |
 
 Así nunca se pisa `~/.config/hypr` entero: solo se enlazan los archivos de
@@ -16,7 +16,7 @@ usuario que Omarchy carga **después** de sus defaults
 ## Qué instala el módulo
 
 ```
-omarchy/
+platforms/omarchy/
 ├── hypr/
 │   ├── hyprland.lua      → ~/.config/hypr/hyprland.lua   (carga defaults + overrides)
 │   ├── bindings.lua      → atajos propios (zellij, tmux, apps, webapps)
@@ -67,7 +67,7 @@ un archivo normal. Para traer esos cambios al repo y volver a enlazar:
 ```bash
 scripts/omarchy/sync.sh --check   # ver diferencias
 make omarchy-sync                 # copiar al repo + re-enlazar
-git diff omarchy/
+git diff platforms/omarchy/
 ```
 
 ## Dependencias externas

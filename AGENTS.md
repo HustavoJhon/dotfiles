@@ -5,20 +5,26 @@
 ## Estructura del Proyecto
 
 ```
-omarchy/      # Overrides de Omarchy: Hyprland Lua, shell.json, temas, branding
-shell/        # Shell configs (ZSH con Powerlevel10k)
-term/         # Terminal emuladores (Kitty, WezTerm, Ghostty)
-wm/           # Window manager + multiplexers (Hyprland, Tmux, Zellij)
-editor/       # PACMAN Neovim (lazy.nvim, LSP nativo, dashboard)
-prompt/       # Starship prompt
-cmd/ internal/ # Go TUI installer (Bubble Tea + Lip Gloss)
-e2e/          # Tests end-to-end (make e2e, Docker)
-scripts/      # Shell + Python automation
-assets/       # Logos, banners, wallpapers, fonts
-docs/         # Documentación
-shaders/      # GLSL effects
-windows/      # Configs para Windows
+config/              # Configs generales, una carpeta por categoría
+├── editor/nvim      # PACMAN Neovim (lazy.nvim, LSP nativo, dashboard)
+├── shell/           # ZSH modular con Powerlevel10k
+├── terminal/        # Kitty, Ghostty, WezTerm, Fastfetch, Tmux, Zellij
+├── window-manager/  # Hyprland clásico (.conf)
+└── prompt/          # Starship
+platforms/
+├── omarchy/         # Overrides de Omarchy: Hyprland Lua, shell.json, temas, branding
+└── windows/         # PowerShell, Windows Terminal, VS Code (sin instalador)
+cmd/ internal/       # Go TUI installer (Bubble Tea + Lip Gloss)
+tests/e2e/           # Tests end-to-end en Docker (make e2e, make e2e-nvim)
+scripts/             # Shell + Python automation
+assets/              # Banners, fuentes, logo, capturas, shaders, wallpapers
+docs/                # Documentación
+skills/              # Guías de trabajo del repo
 ```
+
+En la raíz, `editor`, `omarchy`, `prompt`, `shell`, `term` y `wm` son enlaces de
+compatibilidad (ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#compatibility-links)).
+No pongas nada nuevo ahí ni los uses en código.
 
 ## Stack
 
@@ -44,7 +50,7 @@ windows/      # Configs para Windows
 - Nada de rutas absolutas de un usuario en las configs
 - Un módulo nunca borra datos: lo que sustituye va a `~/.dotfiles-backup/`
 - Commits cortos, uno por paso, sin líneas de coautoría
-- Las configs van en sus carpetas categorizadas (`shell/`, `term/`, etc.)
+- Las configs van en su categoría de `config/` o `platforms/`
 - Los scripts van en `scripts/`
 - Assets multimedia en `assets/`
 

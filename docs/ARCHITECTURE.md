@@ -21,12 +21,18 @@ internal/          ← Go packages
 ├── symlink/       ← Symlink management layer
 └── assets/        ← Pacman Ghost ASCII art
 
-shell/ term/ wm/   ← Dotfiles organized by tool
-editor/ prompt/    ← config/editor/nvim is linked as ~/.config/nvim-pacman
-omarchy/           ← Omarchy overrides (Hyprland Lua, shell, themes, branding)
+config/            ← General configs, by category
+├── editor/nvim    ← Linked as ~/.config/nvim-pacman
+├── shell/         ← ZSH
+├── terminal/      ← Terminal emulators, multiplexers, Fastfetch
+├── window-manager/ ← Classic Hyprland (.conf)
+└── prompt/        ← Starship
+platforms/
+├── omarchy/       ← Omarchy overrides (Hyprland Lua, shell, themes, branding)
+└── windows/       ← PowerShell, Windows Terminal, VS Code (manual setup)
+tests/e2e/         ← Docker end-to-end tests
 scripts/           ← Shell + Python automation
-shaders/           ← Optional GLSL effects
-assets/            ← Logos, banners, wallpapers, fonts
+assets/            ← Banners, fonts, logo, screenshots, shaders, wallpapers
 docs/              ← Documentation
 ```
 
@@ -74,13 +80,32 @@ rest to Neovim itself. See [NEOVIM.md](NEOVIM.md).
 Files are NEVER copied. The symlink manager creates `ln -sf` relationships:
 
 ```
-dotfiles/shell/.zshrc         → ~/.zshrc
-dotfiles/omarchy/hypr/*.lua   → ~/.config/hypr/*.lua
+dotfiles/config/shell/.zshrc          → ~/.zshrc
+dotfiles/platforms/omarchy/hypr/*.lua → ~/.config/hypr/*.lua
 ```
 
 Pre-existing files are moved to `~/.dotfiles-backup/links/<timestamp>/`. Re-running is
 idempotent. Nothing is printed to stdout while the TUI runs: output goes to an
 `io.Writer` and is shown inside the TUI.
+
+### Compatibility links
+
+Installed links hold absolute repo paths, so moving a directory would break them on the next
+`git pull`. These symlinks keep the previous paths valid:
+
+| Old path | Now |
+|---|---|
+| `editor` | `config/editor` |
+| `shell` | `config/shell` |
+| `term` | `config/terminal` |
+| `wm/{tmux,zellij}` | `config/terminal/{tmux,zellij}` |
+| `wm/hypr` | `config/window-manager/hypr` |
+| `prompt` | `config/prompt` |
+| `omarchy` | `platforms/omarchy` |
+
+The installer counts links through an old path as its own, and reinstalling a module points
+them at the new one without creating a backup. Remove a compatibility link only when no
+installation uses it.
 
 ## CLI
 
