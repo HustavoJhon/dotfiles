@@ -85,7 +85,7 @@ no se formatean para no romper su estilo. Nunca se añade nada a tus proyectos.
 | Neovim ≥ 0.12 | `neovim` | binario oficial si `apt` trae uno anterior | `neovim`, o binario oficial |
 | **Obligatorias** | `git curl tar unzip gcc` | `git curl tar unzip gcc` | `git curl tar unzip gcc` |
 | Buscar (recomendadas) | `ripgrep fd` | `ripgrep fd-find` | `ripgrep fd-find` |
-| Git en pantalla (opcional) | `lazygit` | `lazygit` (Debian 13+, Ubuntu 25.10+) | `lazygit` (COPR) |
+| Git en pantalla (opcional) | `lazygit` | `lazygit` (Debian 13+, Ubuntu 25.10+) | `lazygit` |
 | Node, según lenguaje | `nodejs npm` | `nodejs npm` | `nodejs nodejs-npm` |
 
 - En Arch, si un paquete no está en los repositorios se busca en el AUR con yay o paru.
