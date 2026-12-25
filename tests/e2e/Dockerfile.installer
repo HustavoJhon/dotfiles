@@ -17,4 +17,4 @@ COPY --from=build /pacman-installer /home/testuser/dotfiles/bin/installer
 USER testuser
 WORKDIR /home/testuser
 ENV HOME=/home/testuser
-CMD ["/home/testuser/dotfiles/e2e/e2e_test.sh"]
+CMD ["/home/testuser/dotfiles/tests/e2e/e2e_test.sh"]

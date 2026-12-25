@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # E2E del módulo Neovim: instala de verdad (paquetes, plugins y herramientas)
 # en un sistema limpio. Usa red y sudo: ejecútalo solo en un contenedor.
-#   docker build -t pacman-nvim -f e2e/Dockerfile.nvim --build-arg IMAGE=fedora:latest .
+#   docker build -t pacman-nvim -f tests/e2e/Dockerfile.nvim --build-arg IMAGE=fedora:latest .
 #   docker run --rm pacman-nvim
 set -uo pipefail
 

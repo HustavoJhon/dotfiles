@@ -59,11 +59,11 @@ nvim-test: ## Tests de la configuración de Neovim (sin red)
 	nvim -l config/editor/nvim/tests/run.lua
 
 e2e: ## Tests e2e en Docker
-	docker build -t pacman-test -f Dockerfile.test .
+	docker build -t pacman-test -f tests/e2e/Dockerfile.installer .
 	docker run --rm pacman-test
 
 e2e-nvim: ## Instalación real de Neovim en Docker (IMAGE=fedora:latest)
-	docker build -t pacman-nvim -f e2e/Dockerfile.nvim --build-arg IMAGE=$(IMAGE) .
+	docker build -t pacman-nvim -f tests/e2e/Dockerfile.nvim --build-arg IMAGE=$(IMAGE) .
 	docker run --rm pacman-nvim
 
 clean: ## Borrar binarios

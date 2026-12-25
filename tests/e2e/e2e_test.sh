@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# E2E del instalador PACMAN. Pensado para Dockerfile.test, pero se puede
+# E2E del instalador PACMAN. Pensado para Dockerfile.installer, pero se puede
 # ejecutar en local con HOME apuntando a un directorio temporal:
-#   HOME=$(mktemp -d) PACMAN_DOTFILES=$PWD e2e/e2e_test.sh
+#   HOME=$(mktemp -d) PACMAN_DOTFILES=$PWD tests/e2e/e2e_test.sh
 set -uo pipefail
 
 DOTFILES="${PACMAN_DOTFILES:-$HOME/dotfiles}"

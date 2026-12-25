@@ -25,7 +25,7 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - name: ShellCheck
-        run: shellcheck -S warning install.sh e2e/*.sh config/editor/nvim/shell/n.sh
+        run: shellcheck -S warning install.sh tests/e2e/*.sh config/editor/nvim/shell/n.sh
 
   e2e:
     runs-on: ubuntu-latest
