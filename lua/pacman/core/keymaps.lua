@@ -27,7 +27,7 @@ map("x", "<", "<gv", "Reducir sangría")
 map("x", ">", ">gv", "Aumentar sangría")
 map("x", "J", ":m '>+1<cr>gv=gv", "Mover selección abajo")
 map("x", "K", ":m '<-2<cr>gv=gv", "Mover selección arriba")
-map("x", "p", '"_dP', "Pegar sin perder el registro")
+map("x", "p", "P", "Pegar sin perder el registro")
 
 -- Diagnósticos
 map("n", "<leader>cd", vim.diagnostic.open_float, "Diagnóstico de la línea")
