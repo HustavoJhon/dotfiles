@@ -1,4 +1,7 @@
 local language = {
+  -- El servidor parcial responde antes de cargar el proyecto, pero "ir a la
+  -- definición" se queda en el import. Sin él, la respuesta llega igual de pronto.
+  tsserver = { useSyntaxServer = "never" },
   updateImportsOnFileMove = { enabled = "always" },
   inlayHints = {
     parameterNames = { enabled = "literals" },
