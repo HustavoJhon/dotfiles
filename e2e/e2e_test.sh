@@ -25,7 +25,7 @@ check "dry-run no crea ~/.zshrc"      test ! -e "$HOME/.zshrc"
 # un archivo previo debe respaldarse
 echo "previo" > "$HOME/.zshrc"
 check "instala zsh y tmux (sin paquetes)" "$BIN" --install zsh,tmux --no-packages
-check ".zshrc es symlink al repo"     bash -c "[ \"\$(readlink '$HOME/.zshrc')\" = '$DOTFILES/shell/.zshrc' ]"
+check ".zshrc es symlink al repo"     bash -c "[ \"\$(readlink '$HOME/.zshrc')\" = '$DOTFILES/config/shell/.zshrc' ]"
 check "tmux.conf enlazado"            test -L "$HOME/.config/tmux/tmux.conf"
 check "aliases.zsh enlazado"          test -L "$HOME/.dotfiles/zsh/aliases.zsh"
 check ".zshrc previo respaldado"      bash -c "cat '$HOME'/.dotfiles-backup/links/*/.zshrc | grep -q previo"

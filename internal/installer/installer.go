@@ -94,7 +94,7 @@ func FindDotfilesDir() (string, error) {
 }
 
 func isRepo(dir string) bool {
-	for _, marker := range []string{"shell/.zshrc", "cmd/installer/main.go"} {
+	for _, marker := range []string{"config/shell/.zshrc", "cmd/installer/main.go"} {
 		if info, err := os.Stat(filepath.Join(dir, marker)); err != nil || info.IsDir() {
 			return false
 		}
