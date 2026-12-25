@@ -25,6 +25,7 @@ require("lazy").setup({
   rocks = { enabled = false },
   ui = { border = "rounded", title = " PACMAN · plugins " },
   performance = {
+    cache = { enabled = vim.loader.enabled }, -- lo decide pacman.core.loader
     rtp = {
       disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
     },
