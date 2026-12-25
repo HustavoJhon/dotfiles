@@ -11,12 +11,31 @@ local ESLINT = {
   ".eslintrc.yml",
 }
 
+-- Ejecutable del proyecto: en un monorepo puede estar en una carpeta superior.
+local function node_bin(name, path)
+  return vim.fs.find("node_modules/.bin/" .. name, { path = path, upward = true })[1]
+end
+
 local function eslint(buf)
   local root = vim.fs.root(buf, ESLINT)
-  local bin = root and vim.fs.find("node_modules/.bin/eslint", { path = root, upward = true })[1]
-  if bin then
+  if root and node_bin("eslint", root) then
     return "eslint", root
   end
+end
+
+local function oxlint(buf)
+  local root = vim.fs.root(buf, { ".oxlintrc.json", "oxlint.json" })
+  if root and node_bin("oxlint", root) then
+    return "oxlint", root
+  end
+end
+
+local function js(buf)
+  local name, root = eslint(buf)
+  if name then
+    return name, root
+  end
+  return oxlint(buf)
 end
 
 local function phpstan(buf)
@@ -27,11 +46,11 @@ local function phpstan(buf)
 end
 
 local by_ft = {
-  javascript = eslint,
-  javascriptreact = eslint,
-  typescript = eslint,
-  typescriptreact = eslint,
-  astro = eslint,
+  javascript = js,
+  javascriptreact = js,
+  typescript = js,
+  typescriptreact = js,
+  astro = js,
   php = phpstan,
   html = function(buf)
     if vim.fn.executable("htmlhint") == 1 then
@@ -62,9 +81,29 @@ return {
     ft = vim.tbl_keys(by_ft),
     keys = { { "<leader>cl", function() run(0) end, desc = "Lint" } },
     config = function()
+      local linters = require("lint").linters
+      -- nvim-lint evalúa cmd y args desde la carpeta de la configuración.
+      linters.eslint.cmd = function() return node_bin("eslint", vim.fn.getcwd()) end
+      linters.oxlint.cmd = function() return node_bin("oxlint", vim.fn.getcwd()) end
+      linters.oxlint.args = {
+        "--format=github",
+        function()
+          -- oxlint solo busca por su cuenta .oxlintrc.json.
+          return vim.uv.fs_stat(".oxlintrc.json") and "--config=.oxlintrc.json" or "--config=oxlint.json"
+        end,
+      }
+      -- El formato github repite "archivo:línea:columna:" en el mensaje.
+      local parse = linters.oxlint.parser
+      linters.oxlint.parser = function(...)
+        return vim.tbl_map(function(d)
+          d.message = d.message:gsub("^.-:%d+:%d+: ", "")
+          return d
+        end, parse(...))
+      end
+
       -- Solo errores de estructura: las reglas de estilo por defecto (doctype,
       -- título...) no sirven en fragmentos. Un .htmlhintrc del proyecto manda.
-      local htmlhint = require("lint").linters.htmlhint
+      local htmlhint = linters.htmlhint
       local args = htmlhint.args
       htmlhint.args = vim.list_extend({
         function()
