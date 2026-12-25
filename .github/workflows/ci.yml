@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instalador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Formato
+        run: test -z "$(gofmt -l cmd internal)"
+      - run: go vet ./...
+      - run: go test ./...
+      - name: ShellCheck
+        run: shellcheck -S warning install.sh e2e/*.sh editor/nvim/shell/n.sh
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make e2e
+
+  # Instalación real: paquetes, plugins, un lenguaje, actualización y
+  # restauración. Incluye las pruebas de la configuración (tests/run.lua).
+  neovim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "debian:13", "fedora:latest", "archlinux:latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: make e2e-nvim IMAGE=${{ matrix.image }}
