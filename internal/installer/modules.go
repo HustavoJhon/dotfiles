@@ -102,7 +102,7 @@ var Components = []Component{
 		Name:        "Starship",
 		Description: "Prompt multi-shell",
 		Packages:    []string{"starship"},
-		Links:       []symlink.Link{l("prompt/starship.toml", ".config/starship.toml", "Starship")},
+		Links:       []symlink.Link{l("config/prompt/starship.toml", ".config/starship.toml", "Starship")},
 	},
 	{
 		ID:          "kitty",
