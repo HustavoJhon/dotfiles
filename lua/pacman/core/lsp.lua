@@ -45,7 +45,13 @@ function M.setup()
     severity_sort = true,
     underline = true,
     update_in_insert = false,
-    virtual_text = { spacing = 3, prefix = "●", source = "if_many" },
+    -- Las pistas quedan en el signo y el subrayado; el texto, con <leader>cd.
+    virtual_text = {
+      severity = { min = vim.diagnostic.severity.INFO },
+      spacing = 3,
+      prefix = "●",
+      source = "if_many",
+    },
     float = { source = true, border = "rounded" },
     signs = {
       text = {
