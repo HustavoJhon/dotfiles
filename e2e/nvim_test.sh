@@ -49,7 +49,7 @@ check "lazy-lock.json sin cambios"          bash -c "sha256sum < '$DOTFILES/edit
 check "n abre PACMAN Neovim"                bash -c "bash -ic 'n --headless +\"lua io.write(vim.fn.stdpath([[config]]))\" +qa' 2>/dev/null | grep -q nvim-pacman"
 
 # Teclea "n" en una Bash interactiva, como en el uso diario, y mira la pantalla.
-cat > /tmp/banner.lua <<'LUA'
+cat > /tmp/dashboard.lua <<'LUA'
 local screen = ""
 local job = vim.fn.jobstart({ "bash", "-i" }, {
   pty = true, width = 120, height = 50,
@@ -63,7 +63,7 @@ end, 50)
 vim.fn.jobstop(job)
 os.exit(ok and 0 or 1)
 LUA
-check "teclear n muestra el banner"         n -l /tmp/banner.lua
+check "teclear n muestra el dashboard"      n -l /tmp/dashboard.lua
 
 # lua-language-server solo analiza archivos dentro de un proyecto.
 git init -q "$HOME/proyecto"
