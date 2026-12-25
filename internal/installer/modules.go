@@ -20,14 +20,19 @@ type Component struct {
 	// Packages are installed one by one; a missing package is a warning,
 	// never a fatal error (names differ between distros).
 	Packages []string
-	Links    []symlink.Link
-	Platform Platform
+	// ExtraPackages adds packages that depend on the system or the selection.
+	ExtraPackages func(inst *Installer) []string
+	Links         []symlink.Link
+	Platform      Platform
 	// GUI components are hidden on WSL (no display server).
 	GUI bool
 	// Default marks the component as pre-selected in the menu.
 	Default bool
-	// PostInstall runs after links are in place (e.g. reload Hyprland).
-	PostInstall func(inst *Installer) []string
+	// PostInstall runs after links are in place (e.g. reload Hyprland). It is
+	// also called on --dry-run and must only describe its work then.
+	PostInstall func(inst *Installer, res *Result)
+	// PostRemove undoes what PostInstall changed outside the links.
+	PostRemove func(inst *Installer, res *Result)
 }
 
 func l(src, dest, desc string) symlink.Link { return symlink.Link{Src: src, Dest: dest, Desc: desc} }
@@ -145,10 +150,15 @@ var Components = []Component{
 		Links:       []symlink.Link{l("wm/hypr", ".config/hypr", "Hyprland")},
 	},
 	{
-		ID:          "nvim",
-		Name:        "Neovim",
-		Description: "Editor (config LazyVim) — reemplaza ~/.config/nvim",
-		Packages:    []string{"neovim"},
-		Links:       []symlink.Link{l("editor/nvim", ".config/nvim", "Neovim")},
+		ID:            "nvim",
+		Name:          "Neovim",
+		Description:   "PACMAN Neovim: se abre con n y convive con ~/.config/nvim",
+		ExtraPackages: nvimPackages,
+		Links:         []symlink.Link{l(nvimSrc, nvimDest, "PACMAN Neovim")},
+		PostInstall:   setupNvim,
+		PostRemove: func(inst *Installer, res *Result) {
+			inst.removeShellFunction(res)
+			res.logf("  - plugins y herramientas se conservan en ~/.local/share/%s", nvimApp)
+		},
 	},
 }

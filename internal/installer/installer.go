@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/hustavojhon/dotfiles/internal/backup"
 	"github.com/hustavojhon/dotfiles/internal/distro"
@@ -23,6 +24,15 @@ type Installer struct {
 	DryRun      bool
 	// SkipPackages links configs only (set when sudo is unavailable).
 	SkipPackages bool
+	// LinksOnly also skips downloads that need no root (--no-packages).
+	LinksOnly bool
+	// NvimLangs are the languages whose tools the nvim module installs.
+	NvimLangs []string
+	// NoAlias leaves ~/.bashrc alone.
+	NoAlias bool
+
+	nvimCandidate *bool
+	stamp         string
 }
 
 func NewInstaller() (*Installer, error) {
@@ -134,12 +144,31 @@ func (inst *Installer) FindComponents(ids []string) ([]Component, error) {
 	return out, nil
 }
 
+// links returns a manager whose backups share one directory per run.
+func (inst *Installer) links(out io.Writer) *symlink.Manager {
+	if inst.stamp == "" {
+		inst.stamp = time.Now().Format("20060102-150405")
+	}
+	sm := symlink.NewManager(inst.DotfilesDir, inst.HomeDir)
+	sm.DryRun = inst.DryRun
+	sm.Stamp = inst.stamp
+	sm.Out = out
+	return sm
+}
+
+func (inst *Installer) packagesOf(c Component) []string {
+	if c.ExtraPackages == nil {
+		return c.Packages
+	}
+	return append(append([]string{}, c.Packages...), c.ExtraPackages(inst)...)
+}
+
 // MissingPackages lists packages of comps that are not installed yet.
 func (inst *Installer) MissingPackages(comps []Component) []string {
 	seen := map[string]bool{}
 	var missing []string
 	for _, c := range comps {
-		for _, p := range c.Packages {
+		for _, p := range inst.packagesOf(c) {
 			if seen[p] {
 				continue
 			}
@@ -199,11 +228,27 @@ type Result struct {
 	Err       error
 }
 
+func (r *Result) logf(format string, args ...any) {
+	r.Log = append(r.Log, fmt.Sprintf(format, args...))
+}
+
+func (r *Result) warnf(format string, args ...any) {
+	r.Warnings = append(r.Warnings, fmt.Sprintf(format, args...))
+}
+
+// resultWriter sends the output of a symlink.Manager to a Result.
+type resultWriter struct{ res *Result }
+
+func (w resultWriter) Write(p []byte) (int, error) {
+	w.res.Log = append(w.res.Log, splitLines(string(p))...)
+	return len(p), nil
+}
+
 func (inst *Installer) InstallComponent(comp Component) Result {
 	res := Result{Component: comp}
 
 	if !inst.SkipPackages {
-		for _, pkg := range comp.Packages {
+		for _, pkg := range inst.packagesOf(comp) {
 			if inst.isInstalled(pkg) {
 				continue
 			}
@@ -219,21 +264,37 @@ func (inst *Installer) InstallComponent(comp Component) Result {
 		}
 	}
 
-	var buf strings.Builder
-	sm := symlink.NewManager(inst.DotfilesDir, inst.HomeDir)
-	sm.DryRun = inst.DryRun
-	sm.Out = &buf
-	n, err := sm.CreateLinks(comp.Links)
-	res.Log = append(res.Log, splitLines(buf.String())...)
+	n, err := inst.links(resultWriter{&res}).CreateLinks(comp.Links)
 	res.Log = append(res.Log, fmt.Sprintf("  %d/%d enlaces listos", n, len(comp.Links)))
 	if err != nil {
 		res.Err = err
 	}
 
-	if comp.PostInstall != nil && !inst.DryRun && res.Err == nil {
-		res.Log = append(res.Log, comp.PostInstall(inst)...)
+	if comp.PostInstall != nil && res.Err == nil {
+		comp.PostInstall(inst, &res)
 	}
 	return res
+}
+
+// UninstallComponent removes the links of comp. Packages, data and backups
+// are kept.
+func (inst *Installer) UninstallComponent(comp Component) Result {
+	res := Result{Component: comp}
+	res.Err = inst.links(resultWriter{&res}).Unlink(comp.Links)
+	if comp.PostRemove != nil && res.Err == nil {
+		comp.PostRemove(inst, &res)
+	}
+	return res
+}
+
+// Restore copies a backup back to $HOME; see symlink.Manager.Restore.
+func (inst *Installer) Restore(name string, out io.Writer) error {
+	return inst.links(out).Restore(name)
+}
+
+// Backups lists the names accepted by Restore.
+func (inst *Installer) Backups() []string {
+	return inst.links(io.Discard).Backups()
 }
 
 // Status reports the link state of every component, for --status.
@@ -253,19 +314,26 @@ func (inst *Installer) Status(w io.Writer) {
 	}
 }
 
-func reloadHyprland(inst *Installer) []string {
+func reloadHyprland(inst *Installer, res *Result) {
+	if inst.DryRun {
+		return
+	}
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
-		return []string{"  - Hyprland no está corriendo; se aplicará al iniciar sesión"}
+		res.logf("  - Hyprland no está corriendo; se aplicará al iniciar sesión")
+		return
 	}
 	if err := exec.Command("hyprctl", "reload").Run(); err != nil {
-		return []string{"  ✗ hyprctl reload: " + err.Error()}
+		res.logf("  ✗ hyprctl reload: %v", err)
+		return
 	}
 	out, _ := exec.Command("hyprctl", "configerrors").Output()
 	errs := strings.TrimSpace(string(out))
 	if errs == "" || strings.Contains(errs, "no errors") {
-		return []string{"  ✓ Hyprland recargado sin errores"}
+		res.logf("  ✓ Hyprland recargado sin errores")
+		return
 	}
-	return append([]string{"  ✗ Hyprland reporta errores de config:"}, splitLines(errs)...)
+	res.logf("  ✗ Hyprland reporta errores de config:")
+	res.Log = append(res.Log, splitLines(errs)...)
 }
 
 func splitLines(s string) []string {
