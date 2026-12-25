@@ -147,7 +147,7 @@ var Components = []Component{
 		Description: "Compositor Wayland (config clásica .conf, fuera de Omarchy)",
 		Packages:    []string{"hyprland", "hyprlock", "hypridle", "hyprpaper", "waybar", "wofi", "dunst"},
 		Platform:    NotOmarchy,
-		Links:       []symlink.Link{l("wm/hypr", ".config/hypr", "Hyprland")},
+		Links:       []symlink.Link{l("config/window-manager/hypr", ".config/hypr", "Hyprland")},
 	},
 	{
 		ID:            "nvim",
