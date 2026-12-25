@@ -15,7 +15,7 @@ disponibles en el sistema actual.
 | wezterm | wezterm | `term/wezterm/.wezterm.lua` → `~/.wezterm.lua` | todas | |
 | fastfetch | fastfetch | `term/fastfetch` → `~/.config/fastfetch` | no Omarchy | ✓ |
 | hyprland | hyprland hyprlock hypridle hyprpaper waybar wofi dunst | `wm/hypr` → `~/.config/hypr` | no Omarchy | |
-| nvim | neovim git curl tar unzip gcc ripgrep fd lazygit (y nodejs npm según lenguaje) | `editor/nvim` → `~/.config/nvim-pacman` | todas | |
+| nvim | neovim git curl tar unzip gcc ripgrep fd lazygit (y nodejs npm según lenguaje) | `config/editor/nvim` → `~/.config/nvim-pacman` | todas | |
 
 El módulo `nvim` tiene guía propia: [NEOVIM.md](NEOVIM.md).
 

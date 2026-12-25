@@ -18,14 +18,14 @@ import (
 )
 
 const (
-	nvimSrc  = "editor/nvim"
+	nvimSrc  = "config/editor/nvim"
 	nvimApp  = "nvim-pacman"
 	nvimDest = ".config/" + nvimApp
 	// legacyNvimDest is where this module used to be linked.
 	legacyNvimDest = ".config/nvim"
 )
 
-// Language is one entry of editor/nvim/languages.json, the same file the
+// Language is one entry of config/editor/nvim/languages.json, the same file the
 // Neovim config reads. Everything in it is optional.
 type Language struct {
 	ID   string `json:"id"`

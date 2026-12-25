@@ -39,8 +39,8 @@ windows/      # Configs para Windows
 - En Omarchy: nunca enlazar `~/.config/hypr` entero; solo los `.lua` de usuario.
   Nunca tocar `/usr/share/omarchy/`. `monitors.lua` no se versiona.
 - Neovim: se enlaza en `~/.config/nvim-pacman`, nunca en `~/.config/nvim`.
-  Los lenguajes se definen solo en `editor/nvim/languages.json` (lo leen Neovim y
-  el instalador). Formatear con `stylua editor/nvim` y probar con `make nvim-test`
+  Los lenguajes se definen solo en `config/editor/nvim/languages.json` (lo leen Neovim y
+  el instalador). Formatear con `stylua config/editor/nvim` y probar con `make nvim-test`
 - Nada de rutas absolutas de un usuario en las configs
 - Un módulo nunca borra datos: lo que sustituye va a `~/.dotfiles-backup/`
 - Commits cortos, uno por paso, sin líneas de coautoría

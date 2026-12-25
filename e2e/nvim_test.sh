@@ -38,14 +38,14 @@ check "lenguaje desconocido falla"          bash -c "! '$BIN' --install nvim --n
 "$BIN" --install nvim --nvim-langs lua --no-backup | tee /tmp/install.log
 # lazygit es opcional y no está en todas las distribuciones.
 check "instala sin avisos"                  bash -c "! grep -E '⚠|✗' /tmp/install.log | grep -v lazygit"
-check "configuración enlazada al repo"      test "$(readlink "$HOME/.config/nvim-pacman")" = "$DOTFILES/editor/nvim"
+check "configuración enlazada al repo"      test "$(readlink "$HOME/.config/nvim-pacman")" = "$DOTFILES/config/editor/nvim"
 check ".config/nvim intacta"                grep -q ajena "$HOME/.config/nvim/init.lua"
 check "datos anteriores intactos"           grep -q dato "$DATA/dato"
 check "estado anterior intacto"             grep -q estado "$HOME/.local/state/nvim/estado"
 check "configuración anterior respaldada"   bash -c "grep -q anterior '$HOME'/.dotfiles-backup/links/*/.config/nvim-pacman/init.lua"
 check "instala el lenguaje elegido"         test -d "$DATA/mason/packages/lua-language-server"
 check "no instala los demás"                test ! -e "$DATA/mason/packages/intelephense" -a ! -e "$DATA/npm"
-check "lazy-lock.json sin cambios"          bash -c "sha256sum < '$DOTFILES/editor/nvim/lazy-lock.json' | grep -qf <(sha256sum < '$DOTFILES/.lock-original')"
+check "lazy-lock.json sin cambios"          bash -c "sha256sum < '$DOTFILES/config/editor/nvim/lazy-lock.json' | grep -qf <(sha256sum < '$DOTFILES/.lock-original')"
 check "n abre PACMAN Neovim"                bash -c "bash -ic 'n --headless +\"lua io.write(vim.fn.stdpath([[config]]))\" +qa' 2>/dev/null | grep -q nvim-pacman"
 
 # Teclea "n" en una Bash interactiva, como en el uso diario, y mira la pantalla.
@@ -77,7 +77,7 @@ out=$(n --headless "$HOME/proyecto/prueba.lua" "+'luafile /tmp/lsp.lua'")
 echo "  $out"
 check "el LSP elegido da diagnósticos"      bash -c "[[ '$out' =~ diagnosticos=[1-9] ]]"
 check "abre sin mensajes de error"          bash -c "[[ '$out' == *'mensajes=[]'* ]]"
-check "pruebas de la configuración"         n -l "$DOTFILES/editor/nvim/tests/run.lua"
+check "pruebas de la configuración"         n -l "$DOTFILES/config/editor/nvim/tests/run.lua"
 
 "$BIN" --install nvim --nvim-langs docker --no-backup > /tmp/update.log
 check "actualizar añade otro lenguaje"      test -d "$DATA/mason/packages/hadolint" -a -d "$DATA/mason/packages/lua-language-server"

@@ -11,7 +11,7 @@ nvim            # tu Neovim de siempre
 ```
 
 La guía de instalación, actualización y restauración está en
-[docs/NEOVIM.md](../../docs/NEOVIM.md).
+[docs/NEOVIM.md](../../../docs/NEOVIM.md).
 
 ## Lenguajes
 

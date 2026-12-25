@@ -1,6 +1,6 @@
 # PACMAN Neovim
 
-Módulo `nvim` de los dotfiles. La configuración vive en [`editor/nvim`](../editor/nvim) y se
+Módulo `nvim` de los dotfiles. La configuración vive en [`config/editor/nvim`](../config/editor/nvim) y se
 enlaza en `~/.config/nvim-pacman`. No toca `~/.config/nvim`: el Neovim de Omarchy, o el que ya
 tuvieras, sigue funcionando.
 
@@ -66,7 +66,7 @@ Nunca borra datos, estado ni caché de Neovim.
 | `sql` | solo colores | ~5 MB |
 
 Para añadir uno después: `:PacmanInstall php` dentro de Neovim, o repite el instalador. La lista
-está en `editor/nvim/languages.json`, que leen tanto Neovim como el instalador.
+está en `config/editor/nvim/languages.json`, que leen tanto Neovim como el instalador.
 
 **Rust** usa tu propio `rustfmt` y Clippy (rustup). **TypeScript** usa ESLint, oxlint, oxfmt o
 Biome si el proyecto los trae.
@@ -102,8 +102,8 @@ bin/installer --install nvim --nvim-langs php    # plugins fijados y herramienta
 
 | Qué | Cómo |
 |---|---|
-| Plugins a su última versión | `:Lazy update` y confirmar `editor/nvim/lazy-lock.json` |
-| Volver atrás | `git checkout editor/nvim/lazy-lock.json` y `:Lazy restore` |
+| Plugins a su última versión | `:Lazy update` y confirmar `config/editor/nvim/lazy-lock.json` |
+| Volver atrás | `git checkout config/editor/nvim/lazy-lock.json` y `:Lazy restore` |
 | Servidores de Mason | `:Mason`, tecla `U` |
 | Servidores de npm | `:PacmanInstall!` |
 
@@ -159,4 +159,4 @@ make nvim-test    # configuración, sin red
 make e2e-nvim     # instalación real en contenedor (IMAGE=fedora:latest)
 ```
 
-El pingüino se regenera con `nvim -l editor/nvim/scripts/render_pinguino.lua`.
+El pingüino se regenera con `nvim -l config/editor/nvim/scripts/render_pinguino.lua`.

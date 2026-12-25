@@ -56,7 +56,7 @@ test: ## Tests Go
 	go test ./...
 
 nvim-test: ## Tests de la configuración de Neovim (sin red)
-	nvim -l editor/nvim/tests/run.lua
+	nvim -l config/editor/nvim/tests/run.lua
 
 e2e: ## Tests e2e en Docker
 	docker build -t pacman-test -f Dockerfile.test .

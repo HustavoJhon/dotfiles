@@ -22,7 +22,7 @@ internal/          ← Go packages
 └── assets/        ← Pacman Ghost ASCII art
 
 shell/ term/ wm/   ← Dotfiles organized by tool
-editor/ prompt/    ← editor/nvim is linked as ~/.config/nvim-pacman
+editor/ prompt/    ← config/editor/nvim is linked as ~/.config/nvim-pacman
 omarchy/           ← Omarchy overrides (Hyprland Lua, shell, themes, branding)
 scripts/           ← Shell + Python automation
 shaders/           ← Optional GLSL effects
@@ -63,7 +63,7 @@ The language screen appears after Component Select when Neovim is marked.
 
 ## Neovim module
 
-`editor/nvim/languages.json` is the single source for languages: the installer reads it to
+`config/editor/nvim/languages.json` is the single source for languages: the installer reads it to
 offer a selection, and Neovim to install servers, formatters and parsers (`:PacmanInstall`).
 `internal/installer/nvim.go` finds a compatible Neovim (downloading a pinned, checksummed
 build when the distro is behind), restores plugins from `lazy-lock.json` and delegates the

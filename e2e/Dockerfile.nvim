@@ -16,7 +16,7 @@ RUN if command -v apt-get; then apt-get update && apt-get install -y --no-instal
     && echo "testuser ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/testuser
 COPY --chown=testuser . /home/testuser/dotfiles
 COPY --from=build /pacman-installer /home/testuser/dotfiles/bin/installer
-RUN cp /home/testuser/dotfiles/editor/nvim/lazy-lock.json /home/testuser/dotfiles/.lock-original \
+RUN cp /home/testuser/dotfiles/config/editor/nvim/lazy-lock.json /home/testuser/dotfiles/.lock-original \
     && chown -R testuser /home/testuser/dotfiles
 USER testuser
 WORKDIR /home/testuser

@@ -1,5 +1,5 @@
 -- Pruebas de la configuración. No necesitan red ni plugins:
---   nvim -l editor/nvim/tests/run.lua
+--   nvim -l config/editor/nvim/tests/run.lua
 local root = vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, "S").source:sub(2))))
 vim.opt.rtp:prepend(root)
 package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
