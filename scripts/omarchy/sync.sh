@@ -12,18 +12,18 @@ CHECK=0
 
 # repo:destino (relativo a $HOME)
 MAP=(
-    omarchy/hypr/hyprland.lua:.config/hypr/hyprland.lua
-    omarchy/hypr/bindings.lua:.config/hypr/bindings.lua
-    omarchy/hypr/input.lua:.config/hypr/input.lua
-    omarchy/hypr/looknfeel.lua:.config/hypr/looknfeel.lua
-    omarchy/hypr/autostart.lua:.config/hypr/autostart.lua
-    omarchy/hypr/hypridle.conf:.config/hypr/hypridle.conf
-    omarchy/hypr/hyprlock.conf:.config/hypr/hyprlock.conf
-    omarchy/config/shell.json:.config/omarchy/shell.json
-    omarchy/config/shell.toml:.config/omarchy/shell.toml
-    omarchy/kitty/kitty.conf:.config/kitty/kitty.conf
-    omarchy/ghostty/config:.config/ghostty/config
-    omarchy/fastfetch/config.jsonc:.config/fastfetch/config.jsonc
+    platforms/omarchy/hypr/hyprland.lua:.config/hypr/hyprland.lua
+    platforms/omarchy/hypr/bindings.lua:.config/hypr/bindings.lua
+    platforms/omarchy/hypr/input.lua:.config/hypr/input.lua
+    platforms/omarchy/hypr/looknfeel.lua:.config/hypr/looknfeel.lua
+    platforms/omarchy/hypr/autostart.lua:.config/hypr/autostart.lua
+    platforms/omarchy/hypr/hypridle.conf:.config/hypr/hypridle.conf
+    platforms/omarchy/hypr/hyprlock.conf:.config/hypr/hyprlock.conf
+    platforms/omarchy/config/shell.json:.config/omarchy/shell.json
+    platforms/omarchy/config/shell.toml:.config/omarchy/shell.toml
+    platforms/omarchy/kitty/kitty.conf:.config/kitty/kitty.conf
+    platforms/omarchy/ghostty/config:.config/ghostty/config
+    platforms/omarchy/fastfetch/config.jsonc:.config/fastfetch/config.jsonc
 )
 
 changed=0
@@ -50,5 +50,5 @@ done
 if (( CHECK )); then
     (( changed )) && echo "Hay cambios: ejecuta sin --check para traerlos." || echo "✓ Todo sincronizado"
 else
-    echo "✓ Revisa con: git -C \"$REPO\" diff omarchy/"
+    echo "✓ Revisa con: git -C \"$REPO\" diff platforms/omarchy/"
 fi
