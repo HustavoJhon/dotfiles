@@ -33,6 +33,11 @@ local by_ft = {
   typescriptreact = eslint,
   astro = eslint,
   php = phpstan,
+  html = function(buf)
+    if vim.fn.executable("htmlhint") == 1 then
+      return "htmlhint", vim.fs.root(buf, { ".htmlhintrc", ".git" })
+    end
+  end,
   dockerfile = function(buf)
     if vim.fn.executable("hadolint") == 1 then
       return "hadolint", vim.fs.dirname(vim.api.nvim_buf_get_name(buf))
@@ -57,6 +62,18 @@ return {
     ft = vim.tbl_keys(by_ft),
     keys = { { "<leader>cl", function() run(0) end, desc = "Lint" } },
     config = function()
+      -- Solo errores de estructura: las reglas de estilo por defecto (doctype,
+      -- título...) no sirven en fragmentos. Un .htmlhintrc del proyecto manda.
+      local htmlhint = require("lint").linters.htmlhint
+      local args = htmlhint.args
+      htmlhint.args = vim.list_extend({
+        function()
+          if vim.fs.root(0, ".htmlhintrc") then
+            return "--nocolor"
+          end
+          return "--rules=tag-pair,attr-no-duplication,id-unique,spec-char-escape,src-not-empty"
+        end,
+      }, args)
       vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
         group = vim.api.nvim_create_augroup("pacman_lint", { clear = true }),
         callback = function(ev) run(ev.buf) end,
