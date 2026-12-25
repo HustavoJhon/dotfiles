@@ -153,19 +153,32 @@ func (inst *Installer) MissingPackages(comps []Component) []string {
 }
 
 // binaryOf maps package names whose binary differs from the package name.
-var binaryOf = map[string]string{"neovim": "nvim", "ripgrep": "rg"}
+var binaryOf = map[string][]string{
+	"neovim":  {"nvim"},
+	"ripgrep": {"rg"},
+	"fd":      {"fd", "fdfind"},
+	"bat":     {"bat", "batcat"},
+	"nodejs":  {"node"},
+	"gcc":     {"cc", "gcc", "clang"},
+}
 
 // isInstalled accepts a package as present when the package manager knows it
 // or its binary is already on PATH (e.g. installed through Homebrew/mise).
 func (inst *Installer) isInstalled(pkg string) bool {
-	bin := pkg
-	if b, ok := binaryOf[pkg]; ok {
-		bin = b
+	bins, ok := binaryOf[pkg]
+	if !ok {
+		bins = []string{pkg}
 	}
-	if _, err := exec.LookPath(bin); err == nil {
-		return true
+	for _, bin := range bins {
+		if _, err := exec.LookPath(bin); err == nil {
+			return true
+		}
 	}
-	return inst.Distro.IsInstalled(pkg)
+	return inst.Distro.IsInstalled(inst.packageName(pkg))
+}
+
+func (inst *Installer) packageName(pkg string) string {
+	return distro.PackageName(inst.Distro.PackageManager(), pkg)
 }
 
 // SudoCmd returns the command that caches sudo credentials. It must run with
@@ -198,7 +211,7 @@ func (inst *Installer) InstallComponent(comp Component) Result {
 				res.Log = append(res.Log, "  ~ instalaría paquete "+pkg)
 				continue
 			}
-			if err := inst.Distro.InstallPackage(pkg); err != nil {
+			if err := inst.Distro.InstallPackage(inst.packageName(pkg)); err != nil {
 				res.Warnings = append(res.Warnings, fmt.Sprintf("paquete %s: %v", pkg, err))
 			} else {
 				res.Log = append(res.Log, "  ✓ paquete "+pkg)
