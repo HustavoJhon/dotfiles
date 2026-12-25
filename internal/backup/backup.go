@@ -26,6 +26,7 @@ func NewBackup(homeDir string) *Backup {
 // Paths (relative to $HOME) copied before installing. Symlinks are resolved,
 // so the backup always holds real file contents.
 var Paths = []string{
+	".bashrc",
 	".zshrc",
 	".zshenv",
 	".p10k.zsh",
@@ -38,6 +39,7 @@ var Paths = []string{
 	".config/fastfetch",
 	".config/zellij",
 	".config/nvim",
+	".config/nvim-pacman",
 	".config/hypr",
 	".config/omarchy/shell.json",
 	".config/omarchy/shell.toml",
